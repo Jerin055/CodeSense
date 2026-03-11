@@ -161,7 +161,9 @@ router.post("/", async (req, res) => {
         {
           type: "error",
           category: "Intent",
-          message: `I think you were trying to solve: ${problem.name}`
+          message: {
+            message: `I think you were trying to solve: ${problem.name}`
+          }
         },
         {
           type: "info",
@@ -196,6 +198,8 @@ router.post("/", async (req, res) => {
         complexity: {
           timeComplexity: analysis.complexity.timeComplexity,
           spaceComplexity: analysis.complexity.spaceComplexity,
+          optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
+          optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity,
           executionTime: 0,
           memoryUsage: 0,
           efficiencyScore: analysis.complexity.efficiencyScore,
@@ -208,7 +212,7 @@ router.post("/", async (req, res) => {
 
     const aiFeedback = [];
 
-    if (analysis.breakdown.efficiency < 20 && problem.optimalSolution?.code) {
+    if (analysis.breakdown.efficiency < 25 && problem.optimalSolution?.code) {
       const optMsg = await getOptimizationFeedback(
         source_code,
         problem.optimalSolution.code,
@@ -218,7 +222,14 @@ router.post("/", async (req, res) => {
       aiFeedback.push({
         type: "warning",
         category: "Optimization",
-        message: optMsg
+        message: {
+          issue: optMsg.issue,
+          improvement: optMsg.improvement,
+          complexity: optMsg.complexity,
+          optimalCode: problem.optimalSolution.code,
+          timeComplexity: problem.optimalSolution.timeComplexity,
+          spaceComplexity: problem.optimalSolution.spaceComplexity
+        }
       });
     }
 
@@ -226,7 +237,9 @@ router.post("/", async (req, res) => {
       aiFeedback.push({
         type: "info",
         category: "Code Quality",
-        message: `• ${issue}`
+        message: {
+          message: issue
+        }
       });
     });
 
@@ -246,6 +259,8 @@ router.post("/", async (req, res) => {
       complexity: {
         timeComplexity: analysis.complexity.timeComplexity,
         spaceComplexity: analysis.complexity.spaceComplexity,
+        optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
+        optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity,
         executionTime: 0,
         memoryUsage: 0,
         efficiencyScore: analysis.complexity.efficiencyScore,

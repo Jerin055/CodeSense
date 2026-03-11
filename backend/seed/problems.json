@@ -28,7 +28,7 @@
  {
  "key": "cs_002_sum_of_n_natural_numbers",
  "name": "Sum of N Natural Numbers",
- "intentLabel": "sum_of_n_natural_numbers",
+ "intentLabel": "calculate_sum_of_numbers",
  "language": "c",
  "description": "Find the sum of first N natural numbers.",
  "evaluation": {

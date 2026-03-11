@@ -12,6 +12,8 @@ interface MetricData {
 interface ComplexityData {
   timeComplexity: string;
   spaceComplexity: string;
+  optimalTimeComplexity?: string;
+  optimalSpaceComplexity?: string;
   executionTime: number;
   memoryUsage: number;
   efficiencyScore?: number;
@@ -39,15 +41,47 @@ const getMetricColor = (value: number): string => {
   return '#ef4444';
 };
 
+// Compare user's complexity with optimal complexity
+// Returns true if user's solution is optimal or better
+const isOptimalEfficiency = (
+  userTime: string, 
+  optimalTime?: string
+): boolean => {
+  if (!optimalTime) return true; // No optimal to compare, assume good
+  
+  const complexityOrder: Record<string, number> = {
+    'O(1)': 0,
+    'O(log n)': 1,
+    'O(√n)': 2,
+    'O(n)': 3,
+    'O(n log n)': 4,
+    'O(n^2)': 5,
+    'O(n^3)': 6,
+    'O(2^n)': 7,
+    'O(n!)': 8
+  };
+  
+  const userLevel = complexityOrder[userTime] ?? 99;
+  const optimalLevel = complexityOrder[optimalTime] ?? 99;
+  
+  // User is optimal if their complexity is at or below (better than) optimal
+  return userLevel <= optimalLevel;
+};
+
 export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
   const chartData = data?.metrics || [];
   const efficiencyScore = data?.efficiencyScore ?? 0;
+  
+  // Check if user's complexity is optimal compared to the problem's optimal
+  const isOptimal = data?.timeComplexity 
+    ? isOptimalEfficiency(data.timeComplexity, data.optimalTimeComplexity)
+    : efficiencyScore >= 70;
 
-  const getScoreLabel = (score: number): string => {
-    if (score >= 80) return 'Excellent';
-    if (score >= 60) return 'Good';
-    if (score >= 40) return 'Fair';
-    return 'Poor';
+  const getScoreLabel = (score: number, isOptimal: boolean): string => {
+    if (isOptimal) return 'Optimal';
+    if (score >= 80) return 'Good';
+    if (score >= 60) return 'Fair';
+    return 'Needs Improvement';
   };
 
   return (
@@ -57,22 +91,22 @@ export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
           <Activity className="w-5 h-5 text-primary" />
           <h3 className="text-lg font-semibold">Complexity Analysis</h3>
         </div>
-        {efficiencyScore > 0 && !isAnalyzing && (
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-sm text-muted-foreground">Efficiency</div>
-              <div className="text-2xl font-bold" style={{ color: getScoreColor(efficiencyScore) }}>
-                {Math.round(efficiencyScore)}%
+          {efficiencyScore > 0 && !isAnalyzing && (
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <div className="text-sm text-muted-foreground">Efficiency</div>
+                <div className="text-2xl font-bold" style={{ color: getScoreColor(efficiencyScore) }}>
+                  {Math.round(efficiencyScore)}%
+                </div>
+              </div>
+              <div 
+                className="w-16 h-16 rounded-full flex items-center justify-center border-4"
+                style={{ borderColor: getScoreColor(efficiencyScore) }}
+              >
+                <span className="text-sm font-semibold">{getScoreLabel(efficiencyScore, isOptimal)}</span>
               </div>
             </div>
-            <div 
-              className="w-16 h-16 rounded-full flex items-center justify-center border-4"
-              style={{ borderColor: getScoreColor(efficiencyScore) }}
-            >
-              <span className="text-sm font-semibold">{getScoreLabel(efficiencyScore)}</span>
-            </div>
-          </div>
-        )}
+          )}
       </div>
 
       {isAnalyzing ? (
@@ -152,7 +186,7 @@ export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
           )}
 
           {/* Recommendations */}
-          {efficiencyScore < 70 && (
+          {!isOptimal && efficiencyScore < 70 && (
             <Card className="p-4 border-l-4 border-l-yellow-500 bg-yellow-500/5 space-y-2">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
@@ -162,19 +196,22 @@ export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
                     {efficiencyScore < 40 && <li>• Consider using more efficient algorithms</li>}
                     {data.timeComplexity.includes("^") && <li>• Try reducing nested loops or using advanced data structures</li>}
                     {data.timeComplexity === "O(2^n)" && <li>• Use dynamic programming or memoization instead of pure recursion</li>}
+                    {data.optimalTimeComplexity && (
+                      <li>• The optimal solution uses <span className="font-semibold">{data.optimalTimeComplexity}</span> - try to match that!</li>
+                    )}
                   </ul>
                 </div>
               </div>
             </Card>
           )}
 
-          {efficiencyScore >= 70 && (
+          {isOptimal && (
             <Card className="p-4 border-l-4 border-l-green-500 bg-green-500/5 space-y-2">
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-sm">Good Code Efficiency!</h4>
-                  <p className="text-sm text-muted-foreground mt-1">Your algorithm is well-optimized for the problem.</p>
+                  <h4 className="font-semibold text-sm">Optimal Solution!</h4>
+                  <p className="text-sm text-muted-foreground mt-1">Your algorithm matches the optimal complexity.</p>
                 </div>
               </div>
             </Card>

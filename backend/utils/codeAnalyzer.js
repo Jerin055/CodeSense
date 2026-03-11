@@ -40,20 +40,29 @@ export function analyzeCode(code) {
   }
 
   // ---------- Efficiency (use complexity analyzer score) ----------
-  // Map the analyzer's 0–100 `efficiencyScore` into the efficiency bucket.
+  // Map the analyzer's 0–100 `efficiencyScore` into the efficiency bucket (0-30)
   const efficiency = Math.round((complexity.efficiencyScore / 100) * MAX.efficiency);
 
-  // Check for common algorithmic issues
+  // Check for common algorithmic issues and provide feedback based on new scoring
   if (/\bfib\s*\(/.test(code) && /return\s+\w+\s*\(\s*\w+\s*-\s*[12]\s*\)/.test(code)) {
     issues.push("Recursive Fibonacci detected — consider memoization or dynamic programming");
   }
 
+  // Updated feedback based on new complexity scoring thresholds
   if (complexity.timeComplexity === "O(2^n)") {
-    issues.push("Exponential time complexity detected — use dynamic programming or iterative approach");
+    issues.push("Exponential time complexity — use dynamic programming or iterative approach");
   } else if (complexity.timeComplexity === "O(n^3)") {
-    issues.push("Cubic time complexity detected — try optimizing to O(n log n) or O(n²)");
-  } else if (complexity.timeComplexity === "O(n^2)" && /\bsort\b/i.test(code)) {
-    issues.push("O(n²) sorting algorithm detected — consider quicksort, mergesort, or heapsort");
+    issues.push("Cubic time complexity — try optimizing to O(n log n) or O(n²)");
+  } else if (complexity.timeComplexity === "O(n^2)") {
+    if (/\bsort\b/i.test(code)) {
+      issues.push("O(n²) sorting — consider quicksort, mergesort, or heapsort for better performance");
+    } else {
+      issues.push("Quadratic time complexity — consider if a more efficient algorithm exists");
+    }
+  } else if (complexity.timeComplexity === "O(n log n)") {
+    issues.push("Good complexity for sorting — O(n log n) is optimal for comparison-based algorithms");
+  } else if (complexity.timeComplexity === "O(n)" && complexity.efficiencyScore < 80) {
+    issues.push("Linear time — consider if you can reduce iterations or use better data structures");
   }
 
   // ---------- Code Quality ----------

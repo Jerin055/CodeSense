@@ -9,6 +9,7 @@ import { ComplexityPanel } from "@/components/ComplexityPanel";
 import { ScoreDisplay } from "@/components/ScoreDisplay";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { formatCodeSimple } from "@/lib/codeFormatter";
 
 const DEFAULT_CODE = `#include <stdio.h>
 
@@ -222,24 +223,11 @@ const Index = () => {
             </TabsContent>
 
             {/* AI FEEDBACK */}
-            <TabsContent value="feedback">
+            <TabsContent value="feedback" className="h-[600px]">
               <AIFeedbackPanel
                 feedback={aiFeedback}
                 isAnalyzing={isAnalyzing}
               />
-
-              {canShowOptimal && optimalSolution && (
-                <div className="mt-6">
-                  <Button
-                    variant="secondary"
-                    onClick={() => setShowOptimal(true)}
-                    className="w-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-blue-500/30 hover:from-blue-500/20 hover:to-purple-500/20"
-                  >
-                    <Zap className="w-4 h-4 mr-2 text-blue-400" />
-                    View Optimal Solution
-                  </Button>
-                </div>
-              )}
             </TabsContent>
 
             {/* COMPLEXITY */}
@@ -327,8 +315,8 @@ const Index = () => {
                   )}
                 </Button>
               </div>
-              <pre className="p-4 overflow-auto h-[400px] text-sm font-mono">
-                {optimalSolution?.code}
+              <pre className="p-4 overflow-auto h-[400px] text-sm font-mono whitespace-pre">
+                {optimalSolution?.code ? formatCodeSimple(optimalSolution.code) : ''}
               </pre>
             </div>
           </div>

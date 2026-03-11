@@ -415,23 +415,42 @@ function deriveSpaceComplexity(loops, recursion, memory, algorithm) {
 }
 
 // ============ EFFICIENCY SCORING ============
+// FIXED: More meaningful scoring that properly distinguishes between optimal and suboptimal
 function calculateEfficiencyScore(timeComplexity, spaceComplexity) {
-  let score = 100;
+  // Base scores for time complexity - more meaningful differentiation
+  let timeScore;
+  if (timeComplexity === "O(1)") {
+    timeScore = 100;  // Perfect - constant time
+  } else if (timeComplexity === "O(log n)") {
+    timeScore = 95;   // Excellent - logarithmic
+  } else if (timeComplexity === "O(√n)") {
+    timeScore = 90;   // Very good - square root
+  } else if (timeComplexity === "O(n)") {
+    timeScore = 75;   // Good - linear, but not optimal for all problems
+  } else if (timeComplexity === "O(n log n)") {
+    timeScore = 65;   // Fair - optimal for comparison-based sorting
+  } else if (timeComplexity.includes("n^2")) {
+    timeScore = 40;   // Fair - quadratic
+  } else if (timeComplexity.includes("n^3")) {
+    timeScore = 20;   // Poor - cubic
+  } else if (timeComplexity.includes("2^n")) {
+    timeScore = 10;   // Very Poor - exponential
+  } else {
+    timeScore = 50;   // Unknown complexity
+  }
 
-  // Time complexity penalties
-  if (timeComplexity.includes("2^n")) score -= 50;
-  else if (timeComplexity.includes("n^3")) score -= 40;
-  else if (timeComplexity.includes("n^2")) score -= 25;
-  else if (timeComplexity === "O(n log n)") score -= 10;
-  else if (timeComplexity === "O(n)") score -= 5;
-  else if (timeComplexity === "O(log n)") score -= 2;
-  // O(1) is perfect
+  // Space complexity penalties (smaller weight since time is more important)
+  let spacePenalty = 0;
+  if (spaceComplexity) {
+    if (spaceComplexity.includes("n^2")) {
+      spacePenalty = 10;
+    } else if (spaceComplexity === "O(n)") {
+      spacePenalty = 3;
+    }
+  }
 
-  // Space complexity penalties
-  if (spaceComplexity && spaceComplexity.includes("n^2")) score -= 15;
-  else if (spaceComplexity === "O(n)") score -= 5;
-
-  return Math.max(0, score);
+  const score = timeScore - spacePenalty;
+  return Math.max(0, Math.min(100, score));
 }
 
 // ============ METRICS GENERATION FOR VISUALIZATION ============
@@ -508,16 +527,17 @@ function generateMetrics(timeComplexity, spaceComplexity, algorithm, loops, recu
 }
 
 // ============ HELPER FUNCTIONS ============
+// Updated to match the new efficiency scoring
 function getComplexityRating(complexity) {
   const ratings = {
-    "O(1)": { score: 100, label: "Excellent" },
-    "O(log n)": { score: 90, label: "Excellent" },
+    "O(1)": { score: 100, label: "Optimal" },
+    "O(log n)": { score: 95, label: "Excellent" },
+    "O(√n)": { score: 90, label: "Excellent" },
     "O(n)": { score: 75, label: "Good" },
-    "O(n log n)": { score: 70, label: "Good" },
-    "O(n^2)": { score: 40, label: "Fair" },
+    "O(n log n)": { score: 65, label: "Fair" },
+    "O(n^2)": { score: 40, label: "Suboptimal" },
     "O(n^3)": { score: 20, label: "Poor" },
-    "O(2^n)": { score: 10, label: "Very Poor" },
-    "O(√n)": { score: 85, label: "Excellent" }
+    "O(2^n)": { score: 10, label: "Very Poor" }
   };
 
   return ratings[complexity] || { score: 50, label: "Unknown" };

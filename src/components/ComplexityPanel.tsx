@@ -47,7 +47,7 @@ const isOptimalEfficiency = (
   userTime: string, 
   optimalTime?: string
 ): boolean => {
-  if (!optimalTime) return true; // No optimal to compare, assume good
+  if (optimalTime === undefined || optimalTime === null || optimalTime === '') return false; // No valid optimal to compare, don't show as optimal
   
   const complexityOrder: Record<string, number> = {
     'O(1)': 0,
@@ -68,17 +68,20 @@ const isOptimalEfficiency = (
   return userLevel <= optimalLevel;
 };
 
+
 export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
   const chartData = data?.metrics || [];
   const efficiencyScore = data?.efficiencyScore ?? 0;
-  
-  // Check if user's complexity is optimal compared to the problem's optimal
-  const isOptimal = data?.timeComplexity 
-    ? isOptimalEfficiency(data.timeComplexity, data.optimalTimeComplexity)
-    : efficiencyScore >= 70;
 
-  const getScoreLabel = (score: number, isOptimal: boolean): string => {
-    if (isOptimal) return 'Optimal';
+  // Only show as optimal
+  const hasOptimalToCompare = data?.optimalTimeComplexity != null && data?.optimalTimeComplexity !== '';
+  const isOptimal = hasOptimalToCompare && data?.timeComplexity
+    ? isOptimalEfficiency(data.timeComplexity, data.optimalTimeComplexity)
+    : false;
+
+  const getScoreLabel = (score: number, isOptimalFlag: boolean): string => {
+    // Only show "Optimal" if both the efficiency is high enough AND it's actually optimal
+    if (isOptimalFlag && score >= 80) return 'Optimal';
     if (score >= 80) return 'Good';
     if (score >= 60) return 'Fair';
     return 'Needs Improvement';
@@ -100,10 +103,18 @@ export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
                 </div>
               </div>
               <div 
-                className="w-16 h-16 rounded-full flex items-center justify-center border-4"
-                style={{ borderColor: getScoreColor(efficiencyScore) }}
+                className="w-20 h-20 rounded-full flex items-center justify-center border-4 transition-all"
+                style={{ 
+                  borderColor: getScoreColor(efficiencyScore),
+                  backgroundColor: `${getScoreColor(efficiencyScore)}15`
+                }}
               >
-                <span className="text-sm font-semibold">{getScoreLabel(efficiencyScore, isOptimal)}</span>
+                <span 
+                  className="text-xs font-bold text-center leading-tight"
+                  style={{ color: getScoreColor(efficiencyScore) }}
+                >
+                  {getScoreLabel(efficiencyScore, isOptimal)}
+                </span>
               </div>
             </div>
           )}
@@ -205,7 +216,7 @@ export function ComplexityPanel({ data, isAnalyzing }: ComplexityPanelProps) {
             </Card>
           )}
 
-          {isOptimal && (
+          {isOptimal && efficiencyScore >= 80 && (
             <Card className="p-4 border-l-4 border-l-green-500 bg-green-500/5 space-y-2">
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />

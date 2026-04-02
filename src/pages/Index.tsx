@@ -15,15 +15,14 @@ const DEFAULT_CODE = `#include <stdio.h>
 
 int main() {
     int n;
-    int fact = 1;
 
     scanf("%d", &n);
 
-    for (int i = 1; i <= n; i++) {
-        fact *= i;
-    }
+    if (n > 0 && (n & (n - 1)) == 0)
+        printf("Power of 2");
+    else
+        printf("Not Power of 2");
 
-    printf("%lld\\n", fact);
     return 0;
 }
 `;

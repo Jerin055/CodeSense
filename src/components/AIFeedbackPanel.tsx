@@ -1,16 +1,16 @@
 // AIFeedbackPanel.tsx
 import { useState } from 'react';
 import { Card } from './ui/card';
-import { 
-  Sparkles, 
-  AlertCircle, 
-  CheckCircle, 
-  Copy, 
-  Check, 
-  ChevronDown, 
-  ChevronUp, 
-  Zap, 
-  Clock, 
+import {
+  Sparkles,
+  AlertCircle,
+  CheckCircle,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  Clock,
   HardDrive,
   Lightbulb,
   Target,
@@ -35,6 +35,11 @@ interface FeedbackMessage {
   issue?: string;
   improvement?: string;
   complexity?: string;
+  intro?: string;
+  approach?: string;
+  whyFailed?: string[];
+  fix?: string[];
+  betterApproach?: string;
 }
 
 interface FeedbackItem {
@@ -77,7 +82,7 @@ export function AIFeedbackPanel({
   isAnalyzing
 }: AIFeedbackPanelProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [expandedCode, setExpandedCode] = useState<{[key: number]: boolean}>({});
+  const [expandedCode, setExpandedCode] = useState<{ [key: number]: boolean }>({});
 
   const handleCopy = async (code: string, index: number) => {
     try {
@@ -163,7 +168,7 @@ export function AIFeedbackPanel({
         {feedback.map((item, index) => {
           const style = typeStyles[item.type] || typeStyles.info;
           const msgObj = isFeedbackMessage(item.message) ? item.message : null;
-          
+
           return (
             <Card
               key={index}
@@ -186,6 +191,62 @@ export function AIFeedbackPanel({
                     <p className="text-sm">{String(item.message)}</p>
                   ) : (
                     <>
+                      {/* 🔥 Mentor Style Feedback */}
+                      {msgObj.intro && (
+                        <div className="space-y-2">
+
+                          {/* Intro */}
+                          <p className="text-sm font-semibold text-violet-300">
+                            {msgObj.intro}
+                          </p>
+
+                          {/* Approach */}
+                          {msgObj.approach && (
+                            <div className="flex items-start gap-2 text-xs text-blue-300">
+                              <Target className="w-3.5 h-3.5 mt-0.5" />
+                              <span>{msgObj.approach}</span>
+                            </div>
+                          )}
+
+                          {/* Why Failed */}
+                          {msgObj.whyFailed && msgObj.whyFailed.length > 0 && (
+                            <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-1.5">
+                              <div className="flex items-center gap-2 text-red-400 text-xs font-semibold">
+                                <AlertCircle className="w-3.5 h-3.5" />
+                                <span>Why your code failed</span>
+                              </div>
+                              <ul className="list-disc list-inside text-xs space-y-0.5">
+                                {msgObj.whyFailed.map((f, i) => (
+                                  <li key={i} className="text-red-300">{f}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Fix */}
+                          {msgObj.fix && msgObj.fix.length > 0 && (
+                            <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 space-y-1.5">
+                              <div className="flex items-center gap-2 text-green-400 text-xs font-semibold">
+                                <CheckCircle className="w-3.5 h-3.5" />
+                                <span>How to fix it</span>
+                              </div>
+                              <ul className="list-disc list-inside text-xs space-y-0.5">
+                                {msgObj.fix.map((f, i) => (
+                                  <li key={i} className="text-green-300">{f}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {/* Better Approach */}
+                          {msgObj.betterApproach && (
+                            <div className="flex items-start gap-2 text-xs text-yellow-300">
+                              <TrendingUp className="w-3.5 h-3.5 mt-0.5" />
+                              <span>{msgObj.betterApproach}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                       {/* Optimization Feedback */}
                       {msgObj.issue && (
                         <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-2">

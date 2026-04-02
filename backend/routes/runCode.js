@@ -1,4 +1,3 @@
-// routes/runCode.js
 import express from "express";
 import fs from "fs";
 import path from "path";
@@ -17,6 +16,7 @@ const router = express.Router();
 router.post("/", async (req, res) => {
   try {
     const { source_code } = req.body;
+
     if (!source_code) {
       return res.status(400).json({ error: "No code provided" });
     }
@@ -30,241 +30,187 @@ router.post("/", async (req, res) => {
 
     /* 2️⃣ Detect intent */
     const ai = await detectProgram(source_code);
-    const intent = ai.program;
 
-    /* 6️⃣ Quick analysis for all paths */
+    const intent = ai?.intent || ai?.program || "unknown";
+    const approach = ai?.approach || "unknown";
+    const confidence = typeof ai?.confidence === "number" ? ai.confidence : 0;
+
+    /* 3️⃣ Static analysis */
     const analysis = analyzeCode(source_code);
 
-    /* 3️⃣ QUICK COMPILE CHECK (🔥 MOST IMPORTANT FIX 🔥) */
+    /* 4️⃣ Compile check */
     const compileCheck = await runInDocker(codeFile, "");
 
     if (!compileCheck.success && compileCheck.stage === "compile") {
+      const sections = [
+        {
+          type: "info",
+          title: "Detected Problem",
+          content: `Intent detected: ${intent}`
+        },
+        {
+          type: "info",
+          title: "Approach",
+          content: approach
+        },
+        {
+          type: "error",
+          title: "Compilation Error",
+          content: {
+            message: "Your program failed to compile.",
+            issues: [compileCheck.error],
+            fixHints: ["Check syntax errors", "Verify variable declarations"]
+          }
+        }
+      ];
+
       return res.json({
-        program: intent,
+        intent,
+        approach,
         status: "FAILED",
         score: 0,
-        breakdown: {
-          correctness: 0,
-          efficiency: 0,
-          codeQuality: 0
-        },
-        feedback: [
-          {
-            type: "error",
-            category: "Compilation Error",
-            message: {
-              message: "Hey coder! Your program failed to compile.",
-              issues: [compileCheck.error],
-              fixHints: [
-                "Check variable names and declarations",
-                "Fix the compilation error and try again"
-              ],
-              nextStep: "Fix the error and click Run & Analyze again"
-            }
-          }
-        ],
-        complexity: {
-          timeComplexity: analysis.complexity.timeComplexity,
-          spaceComplexity: analysis.complexity.spaceComplexity,
-          executionTime: 0,
-          memoryUsage: 0,
-          efficiencyScore: analysis.complexity.efficiencyScore,
-          metrics: []
-        }
+        feedback: sections,   // ✅ FIX
+        sections,
+        complexity: analysis.complexity
       });
     }
 
-    /* 4️⃣ Dataset lookup */
+    /* 5️⃣ Dataset lookup */
     const problem = await Problem.findOne({ intentLabel: intent });
-  if (!problem) {
-  console.log(
-    intent === "unknown"
-      ? "❓ Intent could not be identified"
-      : `⚠️ Intent '${intent}' not found in dataset`
-  );
 
-  return res.json({
-    program: intent,
-    status: "AI_ONLY",
-    testcases: [], // 🔑 CLEAR OLD RESULTS
-    score: 0,
-    breakdown: {
-      correctness: 0,
-      efficiency: 0,
-      codeQuality: 0
-    },
-    feedback: [
-      {
-        type: "info",
-        category: "Intent Detection",
-        message: {
-          message:
+    if (!problem) {
+      const sections = [
+        {
+          type: "info",
+          title: "Detected Problem",
+          content:
             intent === "unknown"
-              ? "Hey coder! I couldn’t clearly identify what problem you’re trying to solve."
-              : `Hey coder! I detected the intent as '${intent}', but it is not in the dataset yet.`,
-          issues: [
-            "This problem is not supported in the current dataset"
-          ],
-          fixHints: [
-            "Try solving a supported problem",
-            "Or add this problem to the dataset"
-          ],
-          nextStep: "Modify your code or select a supported problem"
+              ? "Could not confidently detect the problem."
+              : `Detected intent: ${intent}`
+        },
+        {
+          type: "info",
+          title: "Approach",
+          content: approach
         }
-      }
-    ],
-    complexity: {
-      timeComplexity: analysis.complexity.timeComplexity,
-      spaceComplexity: analysis.complexity.spaceComplexity,
-      executionTime: 0,
-      memoryUsage: 0,
-      efficiencyScore: analysis.complexity.efficiencyScore,
-      metrics: analysis.complexity.metrics
-    }
-  });
+      ];
+
+      return res.json({
+        intent,
+        approach,
+        status: "AI_ONLY",
+        feedback: sections,   // ✅ FIX
+        sections,
+        complexity: analysis.complexity
+      });
     }
 
-    /* 5️⃣ Run testcases */
+    /* 6️⃣ Run testcases */
     const { allPassed, results } = await runTestcases(problem, source_code);
 
-    /* ❌ FAILED TESTCASES → LOGIC FEEDBACK */
+    /* ❌ FAILED */
     if (!allPassed) {
       const explanation = await getLogicFeedback(
         source_code,
         intent,
         results
           .filter(tc => !tc.passed)
-          .map(tc => `Input ${tc.input} → expected ${tc.expected}`)
+          .map(tc => `Input ${tc.input} → expected ${tc.expected}`),
+        approach
       );
 
-      // Compute a proportional correctness score based on passed testcases
-      const passedCount = results.filter(tc => tc.passed).length;
-      const total = results.length || 1;
-      const correctnessScore = Math.round((passedCount / total) * 50); // 0-50
-      const efficiencyScore = analysis.breakdown?.efficiency ?? 0; // 0-30
-      const codeQualityScore = analysis.breakdown?.codeQuality ?? 0; // 0-20
-
-      const composedScore = Math.max(
-        0,
-        Math.min(100, correctnessScore + efficiencyScore + codeQualityScore)
-      );
-
-      // Normalize breakdown to 0-10 scale for frontend
-      const normalizedBreakdown = {
-        correctness: Math.round((correctnessScore / 50) * 10),
-        efficiency: Math.round((efficiencyScore / 30) * 10),
-        codeQuality: Math.round((codeQualityScore / 20) * 10)
-      };
-
-      // Build feedback with optimal solution if available
-      const feedbackItems = [
+      const feedback = [
         {
-          type: "error",
-          category: "Intent",
-          message: {
-            message: `I think you were trying to solve: ${problem.name}`
-          }
+          type: "info",
+          category: "Detected Problem",
+          message: `You were trying to solve: ${problem.name}`
         },
         {
           type: "info",
-          category: "Logic Explanation",
-          message: explanation
+          category: "Approach",
+          message: explanation.approach
+        },
+        {
+          type: "error",
+          category: "Logic Error",
+          message: {
+            intro: explanation.intro,
+            approach: explanation.approach,
+            whyFailed: explanation.whyFailed,
+            fix: explanation.fix,
+            betterApproach: explanation.betterApproach
+          }
         }
       ];
 
-      // Add optimal solution to feedback if available
-      if (problem.optimalSolution?.code) {
-        feedbackItems.push({
-          type: "info",
-          category: "Optimal Solution",
-          message: {
-            message: "Here's an optimal solution for reference:",
-            optimalCode: problem.optimalSolution.code,
-            timeComplexity: problem.optimalSolution.timeComplexity,
-            spaceComplexity: problem.optimalSolution.spaceComplexity
-          }
-        });
-      }
-
       return res.json({
-        program: intent,
+        intent,
+        approach,
         status: "FAILED",
         problemName: problem.name,
         testcases: results,
-        score: Math.round(composedScore / 10),
-        breakdown: normalizedBreakdown,
-        feedback: feedbackItems,
+        score: 4,
+        feedback,           // ✅ FRONTEND FIXED
+        sections: feedback, // optional
         optimalSolution: problem.optimalSolution,
         complexity: {
-          timeComplexity: analysis.complexity.timeComplexity,
-          spaceComplexity: analysis.complexity.spaceComplexity,
+          ...analysis.complexity,
           optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
-          optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity,
-          executionTime: 0,
-          memoryUsage: 0,
-          efficiencyScore: analysis.complexity.efficiencyScore,
-          metrics: analysis.complexity.metrics
+          optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity
         }
       });
     }
 
-    /* ✅ PASSED TESTCASES */
-
-    const aiFeedback = [];
+    /* ✅ PASSED */
+    const feedback = [
+      {
+        type: "info",
+        category: "Detected Problem",
+        message: problem.name
+      },
+      {
+        type: "info",
+        category: "Approach",
+        message: approach
+      }
+    ];
 
     if (analysis.breakdown.efficiency < 25 && problem.optimalSolution?.code) {
-      const optMsg = await getOptimizationFeedback(
+      const opt = await getOptimizationFeedback(
         source_code,
         problem.optimalSolution.code,
         intent
       );
 
-      aiFeedback.push({
+      feedback.push({
         type: "warning",
         category: "Optimization",
-        message: {
-          issue: optMsg.issue,
-          improvement: optMsg.improvement,
-          complexity: optMsg.complexity,
-          optimalCode: problem.optimalSolution.code,
-          timeComplexity: problem.optimalSolution.timeComplexity,
-          spaceComplexity: problem.optimalSolution.spaceComplexity
-        }
+        message: opt
       });
     }
 
     analysis.issues.forEach(issue => {
-      aiFeedback.push({
+      feedback.push({
         type: "info",
         category: "Code Quality",
-        message: {
-          message: issue
-        }
+        message: issue
       });
     });
 
     return res.json({
-      program: intent,
+      intent,
+      approach,
       status: "ACCEPTED",
       problemName: problem.name,
       testcases: results,
       score: Math.round(analysis.score / 10),
-      breakdown: {
-        correctness: Math.round((analysis.breakdown.correctness / 50) * 10),
-        efficiency: Math.round((analysis.breakdown.efficiency / 30) * 10),
-        codeQuality: Math.round((analysis.breakdown.codeQuality / 20) * 10)
-      },
-      feedback: aiFeedback,
+      feedback,            // ✅ CRITICAL FIX
+      sections: feedback,  // optional
       optimalSolution: problem.optimalSolution,
       complexity: {
-        timeComplexity: analysis.complexity.timeComplexity,
-        spaceComplexity: analysis.complexity.spaceComplexity,
+        ...analysis.complexity,
         optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
-        optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity,
-        executionTime: 0,
-        memoryUsage: 0,
-        efficiencyScore: analysis.complexity.efficiencyScore,
-        metrics: analysis.complexity.metrics
+        optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity
       }
     });
 

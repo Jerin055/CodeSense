@@ -2,7 +2,7 @@
    {
  "key": "cs_001_greatest_of_three",
  "name": "Greatest of Three Numbers",
- "intentLabel": "find_greatest_number",
+ "intentLabel": "find_max",
  "language": "c",
  "description": "Find the greatest among three numbers.",
  "evaluation": {
@@ -111,7 +111,7 @@
 },
 {
  "key": "cs_005_percentage_and_result_classification",
- "name": "calculate_average",
+ "name": "student_result_classification",
  "intentLabel": "percentage_classification",
  "language": "c",
  "description": "Find percentage marks of four subjects and classify the result: Percentage ≥ 75 → Distinction, ≥ 60 → First Class, ≥ 40 → Second Class, else Fail.",
@@ -288,7 +288,7 @@
 {
  "key": "cs_010_string_palindrome",
  "name": "String Palindrome Check",
- "intentLabel": "check_palindrome",
+ "intentLabel": "palindrome",
  "language": "c",
  "description": "Check whether a given string is a palindrome or not.",
  "evaluation": {
@@ -330,32 +330,33 @@
  }
 },
 {
- "key": "cs_011_structure_students_total_sort",
- "name": "Student Structure Total Marks Sorting",
- "intentLabel": "sort_students_by_total_marks",
- "language": "c",
- "description": "Create a structure to store details of 5 students (Name, Branch, Roll No, Marks of 5 subjects), calculate total marks, and arrange students in ascending order of total marks.",
- "evaluation": {
- "testcases": [
- {
- "input": "A CSE 1 50 50 50 50 50\nB IT 2 60 60 60 60 60\nC ME 3 40 40 40 40 40\nD CE 4 70 70 70 70 70\nE EE 5 55 55 55 55 55\n",
- "expected": "C 200\nA 250\nE 275\nB 300\nD 350"
- },
- {
- "input": "S1 CSE 11 10 20 30 40 50\nS2 IT 12 50 40 30 20 10\nS3 ME 13 25 25 25 25 25\nS4 CE 14 60 60 60 60 60\nS5 EE 15 0 0 0 0 0\n",
- "expected": "S5 0\nS1 150\nS2 150\nS3 125\nS4 300"
- },
- {
- "input": "P CSE 1 100 100 100 100 100\nQ IT 2 90 90 90 90 90\nR ME 3 80 80 80 80 80\nS CE 4 70 70 70 70 70\nT EE 5 60 60 60 60 60\n",
- "expected": "T 300\nS 350\nR 400\nQ 450\nP 500"
- }
- ]
- },
- "optimalSolution": {
- "code": "#include <stdio.h>\n#include <string.h>\n\nstruct student{\nchar name[50],branch[50];\nint roll,marks[5],total;\n};\n\nint main(){\nstruct student s[5],temp;\nint i,j;\n\nfor(i=0;i<5;i++){\nscanf(\"%s %s %d\",s[i].name,s[i].branch,&s[i].roll);\ns[i].total=0;\nfor(j=0;j<5;j++){scanf(\"%d\",&s[i].marks[j]);s[i].total+=s[i].marks[j];}\n}\n\nfor(i=0;i<4;i++)\nfor(j=0;j<4-i;j++)\nif(s[j].total>s[j+1].total){temp=s[j];s[j]=s[j+1];s[j+1]=temp;}\n\nfor(i=0;i<5;i++)printf(\"%s %d\\n\",s[i].name,s[i].total);\nreturn 0;}",
- "timeComplexity": "O(n^2)",
- "spaceComplexity": "O(1)"
- }},
+  "key": "cs_011_structure_students_total_sort",
+  "name": "Student Structure Total Marks Sorting",
+  "intentLabel": "sort_students_by_total_marks",
+  "language": "c",
+  "description": "Create a structure to store details of 5 students (Name, Branch, Roll No, Marks of 5 subjects), calculate total marks, and arrange students in ascending order of total marks.",
+  "evaluation": {
+    "testcases": [
+      {
+        "input": "A CSE 1 50 50 50 50 50\nB IT 2 60 60 60 60 60\nC ME 3 40 40 40 40 40\nD CE 4 70 70 70 70 70\nE EE 5 55 55 55 55 55\n",
+        "expected": "C 200\nA 250\nE 275\nB 300\nD 350"
+      },
+      {
+        "input": "S1 CSE 11 10 20 30 40 50\nS2 IT 12 50 40 30 20 10\nS3 ME 13 25 25 25 25 25\nS4 CE 14 60 60 60 60 60\nS5 EE 15 0 0 0 0 0\n",
+        "expected": "S5 0\nS3 125\nS1 150\nS2 150\nS4 300"
+      },
+      {
+        "input": "P CSE 1 100 100 100 100 100\nQ IT 2 90 90 90 90 90\nR ME 3 80 80 80 80 80\nS CE 4 70 70 70 70 70\nT EE 5 60 60 60 60 60\n",
+        "expected": "T 300\nS 350\nR 400\nQ 450\nP 500"
+      }
+    ]
+  },
+  "optimalSolution": {
+    "code": "#include <stdio.h>\n#include <string.h>\n\nstruct student{\nchar name[50],branch[50];\nint roll,marks[5],total;\n};\n\nint main(){\nstruct student s[5],temp;\nint i,j;\n\nfor(i=0;i<5;i++){\nscanf(\"%s %s %d\",s[i].name,s[i].branch,&s[i].roll);\ns[i].total=0;\nfor(j=0;j<5;j++){scanf(\"%d\",&s[i].marks[j]);s[i].total+=s[i].marks[j];}\n}\n\nfor(i=0;i<4;i++)\nfor(j=0;j<4-i;j++)\nif(s[j].total>s[j+1].total){temp=s[j];s[j]=s[j+1];s[j+1]=temp;}\n\nfor(i=0;i<5;i++)printf(\"%s %d\\n\",s[i].name,s[i].total);\nreturn 0;}",
+    "timeComplexity": "O(n^2)",
+    "spaceComplexity": "O(1)"
+  }
+},
  {
  "key": "cs_012_pointer_create_initialize_access",
  "name": "Pointer Variable Operations",

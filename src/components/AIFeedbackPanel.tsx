@@ -1,27 +1,29 @@
-// AIFeedbackPanel.tsx
 import { useState } from 'react';
-import { Card } from './ui/card';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Sparkles,
   AlertCircle,
   CheckCircle,
   Copy,
   Check,
+  Lightbulb,
   ChevronDown,
-  ChevronUp,
   Zap,
   Clock,
   HardDrive,
-  Lightbulb,
   Target,
   TrendingUp,
   AlertTriangle,
-  Code2,
-  Terminal
+  MessageSquare,
+  Wrench,
+  X,
 } from 'lucide-react';
-import { Badge } from './ui/badge';
-import { Button } from './ui/button';
-import { formatCodeSimple } from '@/lib/codeFormatter';
+import { cn } from '@/lib/utils';
+import { staggerContainer, staggerItem, slideUpVariants } from '@/lib/animations';
+import { SkeletonFeedback } from './loaders/Skeleton';
 
 interface FeedbackMessage {
   message?: string;
@@ -56,24 +58,32 @@ interface AIFeedbackPanelProps {
 // Color schemes for different feedback types
 const typeStyles = {
   error: {
-    icon: 'text-red-500',
+    icon: 'text-red-400',
     bg: 'bg-red-500/10',
     border: 'border-red-500/30',
+    glow: 'glow-severity-error',
+    gradient: 'from-red-500/20 to-rose-500/10',
   },
   warning: {
-    icon: 'text-amber-500',
+    icon: 'text-amber-400',
     bg: 'bg-amber-500/10',
     border: 'border-amber-500/30',
+    glow: 'glow-severity-warning',
+    gradient: 'from-amber-500/20 to-yellow-500/10',
   },
   success: {
-    icon: 'text-green-500',
+    icon: 'text-green-400',
     bg: 'bg-green-500/10',
     border: 'border-green-500/30',
+    glow: 'glow-severity-success',
+    gradient: 'from-green-500/20 to-emerald-500/10',
   },
   info: {
-    icon: 'text-blue-500',
+    icon: 'text-blue-400',
     bg: 'bg-blue-500/10',
     border: 'border-blue-500/30',
+    glow: 'glow-severity-info',
+    gradient: 'from-blue-500/20 to-cyan-500/10',
   }
 };
 
@@ -82,7 +92,7 @@ export function AIFeedbackPanel({
   isAnalyzing
 }: AIFeedbackPanelProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [expandedCode, setExpandedCode] = useState<{ [key: number]: boolean }>({});
+  const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
 
   const handleCopy = async (code: string, index: number) => {
     try {
@@ -94,8 +104,8 @@ export function AIFeedbackPanel({
     }
   };
 
-  const toggleExpand = (index: number) => {
-    setExpandedCode(prev => ({ ...prev, [index]: !prev[index] }));
+  const toggleSection = (key: string) => {
+    setExpandedSections(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   // Get counts for summary
@@ -133,218 +143,313 @@ export function AIFeedbackPanel({
     return typeof msg === 'object' && msg !== null;
   };
 
-  const renderFeedbackContent = () => {
-    if (isAnalyzing) {
-      return (
-        <div className="flex flex-col items-center justify-center py-12 space-y-4">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-full border-4 border-muted"></div>
-            <div className="absolute top-0 left-0 w-12 h-12 rounded-full border-4 border-violet-500 border-t-transparent animate-spin"></div>
-          </div>
-          <div className="text-center">
-            <p className="text-base font-medium">Analyzing your code...</p>
-            <p className="text-xs text-muted-foreground">Finding issues and optimizations</p>
-          </div>
-        </div>
-      );
-    }
-
-    if (feedback.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center py-12 space-y-3 text-center">
-          <div className="p-3 rounded-full bg-muted">
-            <Code2 className="w-6 h-6 text-muted-foreground" />
-          </div>
-          <div>
-            <p className="text-sm font-medium">No AI feedback yet</p>
-            <p className="text-xs text-muted-foreground">Run your code to get suggestions</p>
-          </div>
-        </div>
-      );
-    }
-
+  if (isAnalyzing) {
     return (
-      <div className="space-y-3">
-        {feedback.map((item, index) => {
-          const style = typeStyles[item.type] || typeStyles.info;
-          const msgObj = isFeedbackMessage(item.message) ? item.message : null;
-
-          return (
-            <Card
-              key={index}
-              className={`p-4 border ${style.border} ${style.bg}`}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="h-full"
+      >
+        <div className="glass-card p-6 h-full space-y-6">
+          <div className="flex items-center gap-3">
+            <motion.div
+              className="p-2 rounded-lg bg-primary/10"
+              animate={{ 
+                boxShadow: [
+                  '0 0 0 0 rgba(139, 92, 246, 0)',
+                  '0 0 20px 5px rgba(139, 92, 246, 0.2)',
+                  '0 0 0 0 rgba(139, 92, 246, 0)',
+                ]
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
             >
-              <div className="flex items-start gap-3">
-                {/* Icon */}
-                <div className={`p-1.5 rounded-lg ${style.bg} ${style.icon} mt-0.5`}>
+              <Sparkles className="w-5 h-5 text-primary" />
+            </motion.div>
+            <div>
+              <h3 className="text-lg font-semibold">AI Analysis</h3>
+              <motion.p 
+                className="text-sm text-muted-foreground"
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                Analyzing your code...
+              </motion.p>
+            </div>
+          </div>
+          
+          {/* Animated Analysis Steps */}
+          <div className="space-y-3">
+            {['Parsing code structure', 'Detecting patterns', 'Analyzing complexity', 'Generating suggestions'].map((step, i) => (
+              <motion.div
+                key={step}
+                className="flex items-center gap-3 p-3 rounded-lg bg-muted/30"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.2 }}
+              >
+                <motion.div
+                  className="w-4 h-4 rounded-full border-2 border-primary/30 border-t-primary"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                />
+                <span className="text-sm text-muted-foreground">{step}</span>
+              </motion.div>
+            ))}
+          </div>
+          
+          <SkeletonFeedback />
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (feedback.length === 0) {
+    return (
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        variants={slideUpVariants}
+        className="h-full"
+      >
+        <div className="glass-card p-8 h-full flex flex-col items-center justify-center text-center">
+          <motion.div
+            className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center mb-6"
+            animate={{ 
+              boxShadow: [
+                '0 0 0 0 rgba(139, 92, 246, 0)',
+                '0 0 30px 5px rgba(139, 92, 246, 0.1)',
+                '0 0 0 0 rgba(139, 92, 246, 0)',
+              ]
+            }}
+            transition={{ duration: 3, repeat: Infinity }}
+          >
+            <Sparkles className="w-10 h-10 text-muted-foreground" />
+          </motion.div>
+          <h3 className="text-xl font-semibold mb-2">No AI Feedback Yet</h3>
+          <p className="text-muted-foreground max-w-sm mb-6">
+            Run your code to get AI-powered suggestions, optimization tips, and detailed analysis.
+          </p>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Zap className="w-4 h-4" />
+            <span>Powered by advanced code analysis</span>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer}
+      className="space-y-4"
+    >
+      {/* Header */}
+      <motion.div variants={staggerItem}>
+        <div className="glass-card p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold">AI Feedback</h3>
+                <p className="text-xs text-muted-foreground">
+                  {feedback.length} suggestion{feedback.length !== 1 ? 's' : ''} found
+                </p>
+              </div>
+            </div>
+
+            {/* Summary Badges */}
+            <div className="flex items-center gap-2">
+              {errorCount > 0 && (
+                <motion.div 
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                  <span className="text-xs font-medium text-red-400">{errorCount}</span>
+                </motion.div>
+              )}
+              {warningCount > 0 && (
+                <motion.div 
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="text-xs font-medium text-amber-400">{warningCount}</span>
+                </motion.div>
+              )}
+              {successCount > 0 && (
+                <motion.div 
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <CheckCircle className="w-3.5 h-3.5 text-green-400" />
+                  <span className="text-xs font-medium text-green-400">{successCount}</span>
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Feedback Items */}
+      {feedback.map((item, index) => {
+        const style = typeStyles[item.type] || typeStyles.info;
+        const msgObj = isFeedbackMessage(item.message) ? item.message : null;
+        const sectionKey = `feedback-${index}`;
+        const isExpanded = expandedSections[sectionKey] !== false;
+
+        return (
+          <motion.div
+            key={index}
+            variants={staggerItem}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <Card
+              className={cn(
+                'overflow-hidden transition-all duration-300',
+                'border bg-gradient-to-br',
+                style.border,
+                style.gradient,
+                item.type === 'error' && style.glow
+              )}
+            >
+              {/* Header */}
+              <button
+                onClick={() => toggleSection(sectionKey)}
+                className="w-full p-4 flex items-start gap-3"
+              >
+                <div className={cn('p-2 rounded-lg mt-0.5', style.bg, style.icon)}>
                   {getIcon(item.type)}
                 </div>
-
-                <div className="flex-1 space-y-3 min-w-0">
-
-                  {/* Category Badge */}
-                  <Badge variant={getBadgeVariant(item.type)} className="text-xs px-2 py-0.5">
-                    {item.category}
-                  </Badge>
-
-                  {!msgObj ? (
+                <div className="flex-1 text-left">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Badge 
+                      variant={getBadgeVariant(item.type)} 
+                      className={cn(
+                        'text-xs',
+                        item.type === 'error' && 'bg-red-500/20 text-red-300 border-red-500/30',
+                        item.type === 'warning' && 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                        item.type === 'success' && 'bg-green-500/20 text-green-300 border-green-500/30',
+                      )}
+                    >
+                      {item.category}
+                    </Badge>
+                  </div>
+                  {!msgObj && (
                     <p className="text-sm">{String(item.message)}</p>
-                  ) : (
-                    <>
-                      {/* 🔥 Mentor Style Feedback */}
+                  )}
+                </div>
+                <motion.div
+                  animate={{ rotate: isExpanded ? 180 : 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="mt-1"
+                >
+                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                </motion.div>
+              </button>
+
+              {/* Content */}
+              <AnimatePresence>
+                {isExpanded && msgObj && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 pb-4 space-y-4">
+                      {/* Intro */}
                       {msgObj.intro && (
-                        <div className="space-y-2">
-
-                          {/* Intro */}
-                          <p className="text-sm font-semibold text-violet-300">
-                            {msgObj.intro}
-                          </p>
-
-                          {/* Approach */}
-                          {msgObj.approach && (
-                            <div className="flex items-start gap-2 text-xs text-blue-300">
-                              <Target className="w-3.5 h-3.5 mt-0.5" />
-                              <span>{msgObj.approach}</span>
-                            </div>
-                          )}
-
-                          {/* Why Failed */}
-                          {msgObj.whyFailed && msgObj.whyFailed.length > 0 && (
-                            <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-1.5">
-                              <div className="flex items-center gap-2 text-red-400 text-xs font-semibold">
-                                <AlertCircle className="w-3.5 h-3.5" />
-                                <span>Why your code failed</span>
-                              </div>
-                              <ul className="list-disc list-inside text-xs space-y-0.5">
-                                {msgObj.whyFailed.map((f, i) => (
-                                  <li key={i} className="text-red-300">{f}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Fix */}
-                          {msgObj.fix && msgObj.fix.length > 0 && (
-                            <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 space-y-1.5">
-                              <div className="flex items-center gap-2 text-green-400 text-xs font-semibold">
-                                <CheckCircle className="w-3.5 h-3.5" />
-                                <span>How to fix it</span>
-                              </div>
-                              <ul className="list-disc list-inside text-xs space-y-0.5">
-                                {msgObj.fix.map((f, i) => (
-                                  <li key={i} className="text-green-300">{f}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Better Approach */}
-                          {msgObj.betterApproach && (
-                            <div className="flex items-start gap-2 text-xs text-yellow-300">
-                              <TrendingUp className="w-3.5 h-3.5 mt-0.5" />
-                              <span>{msgObj.betterApproach}</span>
-                            </div>
-                          )}
+                        <div className="flex items-start gap-2">
+                          <MessageSquare className="w-4 h-4 text-violet-400 mt-0.5 flex-shrink-0" />
+                          <p className="text-sm text-foreground/90">{msgObj.intro}</p>
                         </div>
                       )}
-                      {/* Optimization Feedback */}
-                      {msgObj.issue && (
-                        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-2">
-                          <div className="flex items-center gap-2 text-amber-400 text-sm font-semibold">
-                            <Target className="w-3.5 h-3.5" />
-                            <span>Optimization Opportunity</span>
-                          </div>
-                          <div className="text-sm space-y-1">
-                            <div className="flex items-start gap-2">
-                              <span className="text-amber-500">•</span>
-                              <span>{msgObj.issue}</span>
-                            </div>
-                            {msgObj.improvement && (
-                              <div className="flex items-start gap-2">
-                                <CheckCircle className="w-3.5 h-3.5 text-green-500 mt-0.5 flex-shrink-0" />
-                                <span className="text-green-400 text-xs">{msgObj.improvement}</span>
-                              </div>
-                            )}
-                            {msgObj.complexity && (
-                              <div className="flex items-start gap-2">
-                                <TrendingUp className="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
-                                <span className="text-blue-400 text-xs">{msgObj.complexity}</span>
-                              </div>
-                            )}
+
+                      {/* Approach */}
+                      {msgObj.approach && (
+                        <div className="flex items-start gap-2 p-3 rounded-lg bg-blue-500/5 border border-blue-500/20">
+                          <Target className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <span className="text-xs font-medium text-blue-400 uppercase tracking-wider">Approach</span>
+                            <p className="text-sm text-blue-300/90 mt-1">{msgObj.approach}</p>
                           </div>
                         </div>
                       )}
 
-                      {/* Main Message */}
-                      {msgObj.message && (
-                        <p className="text-sm font-medium">
-                          {msgObj.message}
-                        </p>
-                      )}
-
-                      {/* Failure Summary */}
-                      {msgObj.failureSummary && msgObj.failureSummary.length > 0 && (
-                        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 space-y-1.5">
-                          <div className="flex items-center gap-2 text-red-400 text-xs font-semibold">
-                            <AlertCircle className="w-3.5 h-3.5" />
-                            <span>Why your code failed</span>
+                      {/* Why Failed */}
+                      {msgObj.whyFailed && msgObj.whyFailed.length > 0 && (
+                        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 space-y-2">
+                          <div className="flex items-center gap-2 text-red-400">
+                            <X className="w-4 h-4" />
+                            <span className="text-sm font-medium">Why your code failed</span>
                           </div>
-                          <ul className="list-disc list-inside text-xs space-y-0.5">
-                            {msgObj.failureSummary.map((f, i) => (
-                              <li key={i} className="text-red-300">{f}</li>
+                          <ul className="space-y-1.5">
+                            {msgObj.whyFailed.map((f, i) => (
+                              <motion.li 
+                                key={i} 
+                                className="flex items-start gap-2 text-sm text-red-300/90"
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: i * 0.1 }}
+                              >
+                                <span className="text-red-400 mt-1">•</span>
+                                {f}
+                              </motion.li>
                             ))}
                           </ul>
                         </div>
                       )}
 
-                      {/* Issues */}
-                      {msgObj.issues && msgObj.issues.length > 0 && (
-                        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1.5">
-                          <div className="flex items-center gap-2 text-amber-400 text-xs font-semibold">
-                            <Lightbulb className="w-3.5 h-3.5" />
-                            <span>What went wrong</span>
+                      {/* Fix */}
+                      {msgObj.fix && msgObj.fix.length > 0 && (
+                        <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-2">
+                          <div className="flex items-center gap-2 text-green-400">
+                            <Wrench className="w-4 h-4" />
+                            <span className="text-sm font-medium">How to fix it</span>
                           </div>
-                          <ul className="list-disc list-inside text-xs space-y-0.5">
-                            {msgObj.issues.map((issue, i) => (
-                              <li key={i} className="text-amber-300">{issue}</li>
+                          <ul className="space-y-1.5">
+                            {msgObj.fix.map((f, i) => (
+                              <motion.li 
+                                key={i} 
+                                className="flex items-start gap-2 text-sm text-green-300/90"
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: i * 0.1 }}
+                              >
+                                <CheckCircle className="w-3.5 h-3.5 mt-0.5 text-green-400 flex-shrink-0" />
+                                {f}
+                              </motion.li>
                             ))}
                           </ul>
                         </div>
                       )}
 
-                      {/* Fix Hints */}
-                      {msgObj.fixHints && msgObj.fixHints.length > 0 && (
-                        <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3 space-y-1.5">
-                          <div className="flex items-center gap-2 text-green-400 text-xs font-semibold">
-                            <CheckCircle className="w-3.5 h-3.5" />
-                            <span>How to fix it</span>
+                      {/* Better Approach */}
+                      {msgObj.betterApproach && (
+                        <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/5 border border-amber-500/20">
+                          <TrendingUp className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <span className="text-xs font-medium text-amber-400 uppercase tracking-wider">Better Approach</span>
+                            <p className="text-sm text-amber-300/90 mt-1">{msgObj.betterApproach}</p>
                           </div>
-                          <ul className="list-disc list-inside text-xs space-y-0.5">
-                            {msgObj.fixHints.map((hint, i) => (
-                              <li key={i} className="text-green-300">{hint}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      {/* Next Step */}
-                      {msgObj.nextStep && (
-                        <div className="flex items-center gap-2 text-xs font-medium text-primary">
-                          <Terminal className="w-3.5 h-3.5" />
-                          <span>{msgObj.nextStep}</span>
                         </div>
                       )}
 
                       {/* Optimal Solution */}
                       {msgObj.optimalCode && (
-                        <div className="rounded-xl border border-blue-500/20 bg-gradient-to-br from-blue-500/5 to-purple-500/5 p-3 mt-2">
-                          {/* Header */}
-                          <div className="flex items-center justify-between mb-2">
+                        <div className="rounded-xl border border-blue-500/20 bg-gradient-to-br from-blue-500/5 to-purple-500/5 p-4 space-y-3">
+                          <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Zap className="w-4 h-4 text-blue-400" />
-                              <p className="text-sm font-semibold text-blue-400">
-                                Optimal Solution
-                              </p>
+                              <span className="text-sm font-medium text-blue-400">Optimal Solution</span>
                             </div>
                             <Button
                               variant="ghost"
@@ -368,21 +473,17 @@ export function AIFeedbackPanel({
 
                           {/* Complexity Badges */}
                           {(msgObj.timeComplexity || msgObj.spaceComplexity) && (
-                            <div className="flex flex-wrap gap-1.5 mb-2">
+                            <div className="flex flex-wrap gap-2">
                               {msgObj.timeComplexity && (
-                                <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
+                                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
                                   <Clock className="w-3 h-3 text-blue-400" />
-                                  <span className="text-xs text-blue-300">
-                                    {msgObj.timeComplexity}
-                                  </span>
+                                  <span className="text-xs text-blue-300">{msgObj.timeComplexity}</span>
                                 </div>
                               )}
                               {msgObj.spaceComplexity && (
-                                <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
+                                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20">
                                   <HardDrive className="w-3 h-3 text-purple-400" />
-                                  <span className="text-xs text-purple-300">
-                                    {msgObj.spaceComplexity}
-                                  </span>
+                                  <span className="text-xs text-purple-300">{msgObj.spaceComplexity}</span>
                                 </div>
                               )}
                             </div>
@@ -390,106 +491,30 @@ export function AIFeedbackPanel({
 
                           {/* Code Block */}
                           <div className="relative rounded-lg overflow-hidden border border-blue-500/10">
-                            <div className="flex items-center justify-between px-2 py-1.5 bg-muted/50 border-b border-blue-500/10">
+                            <div className="flex items-center justify-between px-3 py-2 bg-muted/50 border-b border-blue-500/10">
                               <div className="flex items-center gap-2">
                                 <div className="flex gap-1">
-                                  <div className="w-2 h-2 rounded-full bg-red-400"></div>
-                                  <div className="w-2 h-2 rounded-full bg-amber-400"></div>
-                                  <div className="w-2 h-2 rounded-full bg-green-400"></div>
+                                  <div className="w-2.5 h-2.5 rounded-full bg-red-400/50" />
+                                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400/50" />
+                                  <div className="w-2.5 h-2.5 rounded-full bg-green-400/50" />
                                 </div>
                                 <span className="text-[10px] text-muted-foreground font-mono">solution.c</span>
                               </div>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => toggleExpand(index)}
-                                className="h-5 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
-                              >
-                                {expandedCode[index] ? (
-                                  <ChevronUp className="w-3 h-3" />
-                                ) : (
-                                  <ChevronDown className="w-3 h-3" />
-                                )}
-                              </Button>
                             </div>
-                            <div className={`p-2 bg-[#1e1e1e] text-xs font-mono overflow-x-auto ${expandedCode[index] ? 'max-h-none' : 'max-h-32'}`}>
-                              <code className="text-blue-300 whitespace-pre">
-                                {formatCodeSimple(msgObj.optimalCode)}
-                              </code>
-                            </div>
-                            {!expandedCode[index] && (
-                              <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#1e1e1e] to-transparent flex items-end justify-center pb-1">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => toggleExpand(index)}
-                                  className="text-[10px] h-6 bg-background/80"
-                                >
-                                  Show More
-                                </Button>
-                              </div>
-                            )}
+                            <pre className="p-3 bg-[#1e1e1e] text-xs font-mono overflow-x-auto max-h-48">
+                              <code className="text-blue-300">{msgObj.optimalCode}</code>
+                            </pre>
                           </div>
                         </div>
                       )}
-                    </>
-                  )}
-                </div>
-              </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </Card>
-          );
-        })}
-      </div>
-    );
-  };
-
-  return (
-    <Card className="h-full flex flex-col border-border/50 bg-gradient-to-br from-card to-card/80 text-sm overflow-hidden">
-      {/* HEADER */}
-      <div className="flex-shrink-0 p-3 border-b border-border/30">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold">
-                AI Feedback
-              </h3>
-            </div>
-          </div>
-
-          {/* Summary Badges */}
-          {feedback.length > 0 && !isAnalyzing && (
-            <div className="flex items-center gap-1.5">
-              {errorCount > 0 && (
-                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/20">
-                  <AlertCircle className="w-2.5 h-2.5 text-red-500" />
-                  <span className="text-[10px] font-medium text-red-400">{errorCount}</span>
-                </div>
-              )}
-              {warningCount > 0 && (
-                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20">
-                  <AlertTriangle className="w-2.5 h-2.5 text-amber-500" />
-                  <span className="text-[10px] font-medium text-amber-400">{warningCount}</span>
-                </div>
-              )}
-              {successCount > 0 && (
-                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-green-500/10 border border-green-500/20">
-                  <CheckCircle className="w-2.5 h-2.5 text-green-500" />
-                  <span className="text-[10px] font-medium text-green-400">{successCount}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* CONTENT - Scrollable */}
-      <div className="flex-1 overflow-y-auto p-3">
-        {renderFeedbackContent()}
-      </div>
-    </Card>
+          </motion.div>
+        );
+      })}
+    </motion.div>
   );
 }
-

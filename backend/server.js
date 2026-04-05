@@ -1,12 +1,19 @@
-// 🔥 MUST BE FIRST
 import "./config/env.js";
 
 import express from "express";
+import cors from "cors";
 import connectDB from "./db.js";
 import runCodeRoute from "./routes/runCode.js";
 
 const app = express();
-// app.use(cors());
+
+// ✅ CORS (this alone is enough)
+app.use(cors({
+  origin: "http://localhost:8080",
+  methods: ["GET", "POST"],
+  credentials: true
+}));
+
 app.use(express.json());
 
 // DB

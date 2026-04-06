@@ -61,9 +61,10 @@ const Index = () => {
   const [showOptimal, setShowOptimal] = useState(false);
   const [optimalSolution, setOptimalSolution] = useState<any>(null);
   const [optimalCopied, setOptimalCopied] = useState(false);
-
+const [mode, setMode] = useState<"AI" | "DATASET">("AI");
 
   const [error, setError] = useState<any>(null);
+  const [scoreExplanation, setScoreExplanation] = useState<string[]>([]);
   // typing indicator
   const handleCodeChange = useCallback((value: string) => {
     setCode(value);
@@ -85,9 +86,20 @@ const Index = () => {
       return;
     }
 
-    setIsRunning(true);
-    setIsAnalyzing(true);
-    setActiveTab('results');
+    setTestResults([]);
+  setAiFeedback([]);
+  setComplexityData(null);
+  setScore(0);
+  setScoreBreakdown(null);
+  setOptimalSolution(null);
+  setError(null);
+  setScoreExplanation([]);
+  setShowOptimal(false);
+
+  setIsRunning(true);
+  setIsAnalyzing(true);
+
+    // setActiveTab('results');
 
     try {
       const response = await fetch("http://localhost:5000/run-code", {
@@ -101,7 +113,9 @@ const Index = () => {
       });
 
       const data = await response.json();
+      setMode(data.mode || "AI");
       console.log("Backend Response:", data);
+      // setActiveTab('results');
 
       // 🔥 HANDLE COMPILATION ERROR
       if (data.status === "COMPILATION_ERROR") {
@@ -113,24 +127,36 @@ const Index = () => {
         setScore(0);
         setScoreBreakdown(null);
 
-        setIsRunning(false);
-        setIsAnalyzing(false);
+       setTimeout(() => {
+  setIsRunning(false);
+  setIsAnalyzing(false);
+
+  setActiveTab('results'); // ✅ inside
+}, 100);
 
         toast.error("Compilation Error");
         return;
       }
 
-      // ✅ NORMAL FLOW
-      setError(null);
-      setTestResults(data.testCases || []);
-      setAiFeedback(data.feedback || []);
-      setComplexityData(data.complexity || null);
-      setScore(data.score || 0);
-      setScoreBreakdown(data.scoreBreakdown || null);
-      setOptimalSolution(data.optimalSolution || null);
+  // ✅ NORMAL FLOW
+setError(null);
+setTestResults(data.testCases || []);
+setAiFeedback(data.feedback || []);
+setComplexityData(data.complexity || null);
+setScore(data.score || 0);
+setScoreBreakdown(data.breakdown || null);
+setScoreExplanation(data.scoreExplanation || []);
+setOptimalSolution(data.optimalSolution || null);
 
-      setIsRunning(false);
-      setIsAnalyzing(false);
+// 🔥 STOP LOADING FIRST
+setTimeout(() => {
+  setIsRunning(false);
+  setIsAnalyzing(false);
+
+  // 🔥 THEN SWITCH TAB (IMPORTANT)
+  setActiveTab('results');
+
+}, 100);
 
       toast.success("Execution completed!");
 
@@ -207,15 +233,19 @@ const Index = () => {
 
             <TabsContent value="results" >
               <ResultsPanel
-                key={JSON.stringify(testResults)}
                 testCases={testResults}
                 isRunning={isRunning}
-                error={error}   // 🔥 THIS WAS MISSING
+                error={error}
                 onGoToAI={() => setActiveTab("feedback")}
               />
             </TabsContent>
             <TabsContent value="feedback">
-              <AIFeedbackPanel feedback={aiFeedback} isAnalyzing={isAnalyzing} />
+              <AIFeedbackPanel
+                feedback={aiFeedback}
+                isAnalyzing={isAnalyzing}
+                optimalSolution={optimalSolution}
+                mode={mode}
+              />
             </TabsContent>
 
             <TabsContent value="complexity">
@@ -226,8 +256,11 @@ const Index = () => {
         </div>
 
         <div>
-          <ScoreDisplay score={score} breakdown={scoreBreakdown} />
-        </div>
+<ScoreDisplay 
+  score={score} 
+  breakdown={scoreBreakdown} 
+  scoreExplanation={scoreExplanation}
+/>        </div>
 
       </main>
     </div>

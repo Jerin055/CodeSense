@@ -1,3 +1,4 @@
+//ScoreDisplay.tsx
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -22,6 +23,7 @@ interface ScoreDisplayProps {
     efficiency: number;
     codeQuality: number;
   };
+  scoreExplanation?: string[];
 }
 
 // Circular Progress Ring Component
@@ -108,7 +110,7 @@ function CircularScoreRing({
   );
 }
 
-export function ScoreDisplay({ score, breakdown }: ScoreDisplayProps) {
+export function ScoreDisplay({ score, breakdown ,scoreExplanation}: ScoreDisplayProps) {
   const [showDetails, setShowDetails] = useState(false);
 
   const getScoreColor = (s: number) => {
@@ -156,8 +158,7 @@ export function ScoreDisplay({ score, breakdown }: ScoreDisplayProps) {
   };
 
   const lossReasons = getLossReasons();
-
-  if (score === 0) {
+if (!breakdown) {
     return (
       <motion.div
         initial="hidden"
@@ -265,34 +266,49 @@ export function ScoreDisplay({ score, breakdown }: ScoreDisplayProps) {
             >
               <div className="p-6 space-y-6">
                 {/* Loss Reasons */}
-                <div className="rounded-lg bg-muted/30 p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Sparkles className="w-4 h-4 text-primary" />
-                    <span className="font-medium text-sm">Where you lost marks</span>
-                  </div>
-                  
-                  {lossReasons.length === 0 ? (
-                    <div className="flex items-center gap-2 text-green-400">
-                      <CheckCircle className="w-4 h-4" />
-                      <span className="text-sm">Perfect score — no deductions!</span>
-                    </div>
-                  ) : (
-                    <ul className="space-y-2">
-                      {lossReasons.map((reason, i) => (
-                        <motion.li
-                          key={i}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.1 }}
-                          className="flex items-center gap-2 text-sm text-muted-foreground"
-                        >
-                          <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
-                          {reason}
-                        </motion.li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+<div className="rounded-lg bg-muted/30 p-4">
+  <div className="flex items-center gap-2 mb-3">
+    <Sparkles className="w-4 h-4 text-primary" />
+    <span className="font-medium text-sm">Where you lost marks</span>
+  </div>
+
+  {lossReasons.length === 0 ? (
+    <div className="flex items-center gap-2 text-green-400">
+      <CheckCircle className="w-4 h-4" />
+      <span className="text-sm">Perfect score — no deductions!</span>
+    </div>
+  ) : (
+    <ul className="space-y-2">
+      {lossReasons.map((reason, i) => (
+        <motion.li
+          key={i}
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
+          {reason}
+        </motion.li>
+      ))}
+    </ul>
+  )}
+</div>
+
+{/* 🔥 ADD THIS NEW BLOCK BELOW */}
+{scoreExplanation && scoreExplanation.length > 0 && (
+  <div className="rounded-lg bg-muted/20 p-4 mt-4">
+    <div className="flex items-center gap-2 mb-2">
+      <Sparkles className="w-4 h-4 text-blue-400" />
+      <span className="font-medium text-sm">Detailed Feedback</span>
+    </div>
+
+    <div className="space-y-1">
+      {scoreExplanation.map((msg, i) => (
+        <div key={i} className="text-sm text-muted-foreground">
+          • {msg}
+        </div>
+      ))}
+    </div>
+  </div>
+)}
 
                 {/* Progress Bars */}
                 <div className="space-y-5">
@@ -337,7 +353,7 @@ export function ScoreDisplay({ score, breakdown }: ScoreDisplayProps) {
                       />
                     </div>
                   </div>
-
+                    
                   {/* Code Quality */}
                   <div>
                     <div className="flex justify-between items-center mb-2">

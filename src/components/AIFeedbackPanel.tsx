@@ -25,6 +25,9 @@ import { cn } from '@/lib/utils';
 import { staggerContainer, staggerItem, slideUpVariants } from '@/lib/animations';
 import { SkeletonFeedback } from './loaders/Skeleton';
 
+
+
+
 interface FeedbackMessage {
   message?: string;
   failureSummary?: string[];
@@ -53,6 +56,8 @@ interface FeedbackItem {
 interface AIFeedbackPanelProps {
   feedback: FeedbackItem[];
   isAnalyzing: boolean;
+  optimalSolution?: any;
+  mode: "AI" | "DATASET"; // ✅ CLEAN
 }
 
 // Color schemes for different feedback types
@@ -86,14 +91,42 @@ const typeStyles = {
     gradient: 'from-blue-500/20 to-cyan-500/10',
   }
 };
+// const [optimalSolution, setOptimalSolution] = useState<any>(null);
+// const [showOptimal, setShowOptimal] = useState(false);
 
+// {optimalSolution && (
+//   <div className="mt-6">
+//     {!showOptimal ? (
+//       <button
+//         onClick={() => setShowOptimal(true)}
+//         className="bg-blue-500 text-white px-4 py-2 rounded"
+//       >
+//         View Optimal Solution
+//       </button>
+//     ) : (
+//       <div className="mt-3">
+//         <h3 className="font-semibold mb-2">Optimal Solution</h3>
+//         <pre className="bg-black/40 p-4 rounded text-sm">
+//           {optimalSolution.code}
+//         </pre>
+
+//         <div className="text-sm mt-2 text-muted-foreground">
+//           Time: {optimalSolution.timeComplexity} <br />
+//           Space: {optimalSolution.spaceComplexity}
+//         </div>
+//       </div>
+//     )}
+//   </div>
+// )}
 export function AIFeedbackPanel({
   feedback,
-  isAnalyzing
+  isAnalyzing,
+  optimalSolution,
+  mode
 }: AIFeedbackPanelProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
-
+const [showOptimal, setShowOptimal] = useState(false);
   const handleCopy = async (code: string, index: number) => {
     try {
       await navigator.clipboard.writeText(code);
@@ -154,7 +187,7 @@ export function AIFeedbackPanel({
           <div className="flex items-center gap-3">
             <motion.div
               className="p-2 rounded-lg bg-primary/10"
-              animate={{ 
+              animate={{
                 boxShadow: [
                   '0 0 0 0 rgba(139, 92, 246, 0)',
                   '0 0 20px 5px rgba(139, 92, 246, 0.2)',
@@ -167,7 +200,7 @@ export function AIFeedbackPanel({
             </motion.div>
             <div>
               <h3 className="text-lg font-semibold">AI Analysis</h3>
-              <motion.p 
+              <motion.p
                 className="text-sm text-muted-foreground"
                 animate={{ opacity: [0.5, 1, 0.5] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
@@ -176,7 +209,7 @@ export function AIFeedbackPanel({
               </motion.p>
             </div>
           </div>
-          
+
           {/* Animated Analysis Steps */}
           <div className="space-y-3">
             {['Parsing code structure', 'Detecting patterns', 'Analyzing complexity', 'Generating suggestions'].map((step, i) => (
@@ -196,7 +229,7 @@ export function AIFeedbackPanel({
               </motion.div>
             ))}
           </div>
-          
+
           <SkeletonFeedback />
         </div>
       </motion.div>
@@ -214,7 +247,7 @@ export function AIFeedbackPanel({
         <div className="glass-card p-8 h-full flex flex-col items-center justify-center text-center">
           <motion.div
             className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center mb-6"
-            animate={{ 
+            animate={{
               boxShadow: [
                 '0 0 0 0 rgba(139, 92, 246, 0)',
                 '0 0 30px 5px rgba(139, 92, 246, 0.1)',
@@ -264,7 +297,7 @@ export function AIFeedbackPanel({
             {/* Summary Badges */}
             <div className="flex items-center gap-2">
               {errorCount > 0 && (
-                <motion.div 
+                <motion.div
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -273,7 +306,7 @@ export function AIFeedbackPanel({
                 </motion.div>
               )}
               {warningCount > 0 && (
-                <motion.div 
+                <motion.div
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -282,7 +315,7 @@ export function AIFeedbackPanel({
                 </motion.div>
               )}
               {successCount > 0 && (
-                <motion.div 
+                <motion.div
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/10 border border-green-500/20"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -329,8 +362,8 @@ export function AIFeedbackPanel({
                 </div>
                 <div className="flex-1 text-left">
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge 
-                      variant={getBadgeVariant(item.type)} 
+                    <Badge
+                      variant={getBadgeVariant(item.type)}
                       className={cn(
                         'text-xs',
                         item.type === 'error' && 'bg-red-500/20 text-red-300 border-red-500/30',
@@ -393,8 +426,8 @@ export function AIFeedbackPanel({
                           </div>
                           <ul className="space-y-1.5">
                             {msgObj.whyFailed.map((f, i) => (
-                              <motion.li 
-                                key={i} 
+                              <motion.li
+                                key={i}
                                 className="flex items-start gap-2 text-sm text-red-300/90"
                                 initial={{ opacity: 0, x: -10 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -417,8 +450,8 @@ export function AIFeedbackPanel({
                           </div>
                           <ul className="space-y-1.5">
                             {msgObj.fix.map((f, i) => (
-                              <motion.li 
-                                key={i} 
+                              <motion.li
+                                key={i}
                                 className="flex items-start gap-2 text-sm text-green-300/90"
                                 initial={{ opacity: 0, x: -10 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -442,9 +475,35 @@ export function AIFeedbackPanel({
                           </div>
                         </div>
                       )}
+                      {mode === "DATASET" && optimalSolution &&  (
+  <div className="mt-6 glass-card p-4">
+                          {!showOptimal ? (
+                            <Button onClick={() => setShowOptimal(true)}>
+                              View Optimal Solution
+                            </Button>
+                          ) : (
+                            <div className="mt-3 space-y-3">
+                              <div className="flex items-center gap-2">
+                                <Zap className="w-4 h-4 text-blue-400" />
+                                <span className="font-semibold text-blue-400">Optimal Solution</span>
+                              </div>
 
+                              <pre className="bg-[#1e1e1e] p-4 rounded text-sm overflow-x-auto">
+                                <code className="text-blue-300">
+                                  {optimalSolution.code}
+                                </code>
+                              </pre>
+
+                              <div className="text-sm text-muted-foreground">
+                                Time: {optimalSolution.timeComplexity} <br />
+                                Space: {optimalSolution.spaceComplexity}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                       {/* Optimal Solution */}
-                      {msgObj.optimalCode && (
+                      {mode === "DATASET" && msgObj.optimalCode && (
                         <div className="rounded-xl border border-blue-500/20 bg-gradient-to-br from-blue-500/5 to-purple-500/5 p-4 space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">

@@ -1,3 +1,4 @@
+//backend/utils/intentMap.js
 export const intentMap = {
 
   // 🔢 BASIC
@@ -6,7 +7,8 @@ export const intentMap = {
     "greatest of three",
     "maximum of three",
     "largest of three numbers",
-    "max of three numbers"
+    "max of three numbers",
+    "find_largest_number"
   ],
 
   calculate_sum_of_numbers: [
@@ -227,16 +229,17 @@ export const intentMap = {
   //   "line count file"
   // ],
 
-  // bitwise_and: [
-  //   "bitwise_and",
-  //   "bitwise and"
-  // ],
+  bitwise_and: [
+    "bitwise_and",
+    "bitwise and",
+    "bitwise_and_operation"
+  ],
 
-  // check_power_of_two: [
-  //   "check_power_of_two",
-  //   "power of 2",
-  //   "check power of two"
-  // ],
+  check_power_of_two: [
+    "check_power_of_two",
+    "power of 2",
+    "check power of two"
+  ],
 
   // print_pyramid: [
   //   "print_pyramid",
@@ -253,7 +256,6 @@ export const intentMap = {
 export function normalizeIntent(aiIntent) {
   if (!aiIntent) return "unknown";
 
-  // normalize input
   const clean = aiIntent
     .toLowerCase()
     .replace(/_/g, " ")
@@ -268,31 +270,31 @@ export function normalizeIntent(aiIntent) {
   for (const [intent, phrases] of Object.entries(intentMap)) {
     let score = 0;
 
-    // intent keywords
     const intentWords = intent.split("_");
 
-    for (let w of words) {
-      if (intentWords.includes(w)) {
-        score += 2; // strong signal
-      }
-    }
-
-    // phrase-level matching
+    // 🔥 STRONG MATCH: exact phrase match
     for (let phrase of phrases) {
-      const phraseWords = phrase
+      const normalizedPhrase = phrase
         .toLowerCase()
         .replace(/_/g, " ")
         .replace(/[^a-z0-9 ]/g, "")
-        .split(/\s+/);
+        .trim();
 
-      let matchCount = 0;
-
-      for (let pw of phraseWords) {
-        if (words.includes(pw)) matchCount++;
+      if (clean === normalizedPhrase) {
+        return intent; // ✅ exact match → immediate return
       }
 
-      // partial match scoring
-      score += matchCount;
+      // 🔥 substring strong match
+      if (clean.includes(normalizedPhrase)) {
+        score += 5;
+      }
+    }
+
+    // 🔥 keyword match (WEAKER)
+    for (let w of words) {
+      if (intentWords.includes(w)) {
+        score += 1;
+      }
     }
 
     if (score > maxScore) {
@@ -301,5 +303,10 @@ export function normalizeIntent(aiIntent) {
     }
   }
 
-  return maxScore >= 2 ? bestIntent : "unknown";
+  // 🔴 STRICT THRESHOLD
+  if (maxScore >= 5) {
+    return bestIntent;
+  }
+
+  return "unknown";
 }

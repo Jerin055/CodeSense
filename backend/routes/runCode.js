@@ -42,68 +42,70 @@ router.post("/", async (req, res) => {
     const compileCheck = await runInDocker(codeFile, "");
 
     if (!compileCheck.success && compileCheck.stage === "compile") {
-      const sections = [
-        {
-          type: "info",
-          title: "Detected Problem",
-          content: `Intent detected: ${intent}`
-        },
-        {
-          type: "info",
-          title: "Approach",
-          content: approach
-        },
-        {
-          type: "error",
-          title: "Compilation Error",
-          content: {
-            message: "Your program failed to compile.",
-            issues: [compileCheck.error],
-            fixHints: ["Check syntax errors", "Verify variable declarations"]
-          }
-        }
-      ];
+  console.log("❌ Compilation Error:", compileCheck.error);
 
-      return res.json({
-        intent,
-        approach,
-        status: "FAILED",
-        score: 0,
-        feedback: sections,   // ✅ FIX
-        sections,
-        complexity: analysis.complexity
-      });
-    }
+  return res.json({
+    status: "COMPILATION_ERROR",   // 🔥 NEW
+    intent,
+    approach,
+    score: 0,
+    testCases: [],
+
+    error: {
+      type: "Compilation Error",
+      message: "Your program failed to compile.",
+      details: compileCheck.error
+    },
+
+    feedback: [
+      {
+        type: "error",
+        category: "Compilation Error",
+        message: compileCheck.error
+      }
+    ],
+
+    complexity: analysis.complexity
+  });
+}
 
     /* 5️⃣ Dataset lookup */
-    const problem = await Problem.findOne({ intentLabel: intent });
+   let problem = null;
 
-    if (!problem) {
-      const sections = [
-        {
-          type: "info",
-          title: "Detected Problem",
-          content:
-            intent === "unknown"
-              ? "Could not confidently detect the problem."
-              : `Detected intent: ${intent}`
-        },
-        {
-          type: "info",
-          title: "Approach",
-          content: approach
-        }
-      ];
+// 🔥 STRICT MATCH ONLY
+if (confidence >= 0.85 && intent !== "unknown") {
+  problem = await Problem.findOne({ intentLabel: intent });
+}
 
-      return res.json({
-        intent,
-        approach,
-        status: "AI_ONLY",
-        feedback: sections,   // ✅ FIX
-        sections,
-        complexity: analysis.complexity
-      });
+// ❌ IF NOT EXACT MATCH → AI MODE
+if (!problem) {
+  console.log("❌ No strict dataset match → AI mode");
+
+  const sections = [
+    {
+      type: "info",
+      title: "Detected Problem",
+      content:
+        intent === "unknown"
+          ? "Could not confidently detect the problem."
+          : `Detected intent: ${intent}`
+    },
+    {
+      type: "info",
+      title: "Approach",
+      content: approach
     }
+  ];
+
+  return res.json({
+    intent,
+    approach,
+    status: "AI_ONLY",
+    feedback: sections,
+    sections,
+    complexity: analysis.complexity
+  });
+}
 
     /* 6️⃣ Run testcases */
     const { allPassed, results } = await runTestcases(problem, source_code);
@@ -148,7 +150,7 @@ router.post("/", async (req, res) => {
         approach,
         status: "FAILED",
         problemName: problem.name,
-        testcases: results,
+        testCases: results,
         score: 4,
         feedback,           // ✅ FRONTEND FIXED
         sections: feedback, // optional
@@ -202,7 +204,7 @@ router.post("/", async (req, res) => {
       approach,
       status: "ACCEPTED",
       problemName: problem.name,
-      testcases: results,
+      testCases: results,
       score: Math.round(analysis.score / 10),
       feedback,            // ✅ CRITICAL FIX
       sections: feedback,  // optional

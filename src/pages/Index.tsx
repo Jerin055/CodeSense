@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+
 import {
   Play,
   Code2,
@@ -61,6 +62,8 @@ const Index = () => {
   const [optimalSolution, setOptimalSolution] = useState<any>(null);
   const [optimalCopied, setOptimalCopied] = useState(false);
 
+
+  const [error, setError] = useState<any>(null);
   // typing indicator
   const handleCodeChange = useCallback((value: string) => {
     setCode(value);
@@ -82,12 +85,6 @@ const Index = () => {
       return;
     }
 
-    setTestResults([]);
-    setAiFeedback([]);
-    setComplexityData(null);
-    setScore(0);
-    setScoreBreakdown(null);
-
     setIsRunning(true);
     setIsAnalyzing(true);
     setActiveTab('results');
@@ -106,7 +103,25 @@ const Index = () => {
       const data = await response.json();
       console.log("Backend Response:", data);
 
-      // update UI with backend data
+      // 🔥 HANDLE COMPILATION ERROR
+      if (data.status === "COMPILATION_ERROR") {
+        setError(data.error);
+        setTestResults([]); // clear testcases
+
+        setAiFeedback(data.feedback || []);
+        setComplexityData(data.complexity || null);
+        setScore(0);
+        setScoreBreakdown(null);
+
+        setIsRunning(false);
+        setIsAnalyzing(false);
+
+        toast.error("Compilation Error");
+        return;
+      }
+
+      // ✅ NORMAL FLOW
+      setError(null);
       setTestResults(data.testCases || []);
       setAiFeedback(data.feedback || []);
       setComplexityData(data.complexity || null);
@@ -114,12 +129,15 @@ const Index = () => {
       setScoreBreakdown(data.scoreBreakdown || null);
       setOptimalSolution(data.optimalSolution || null);
 
+      setIsRunning(false);
+      setIsAnalyzing(false);
+
       toast.success("Execution completed!");
 
     } catch (error) {
       console.error(error);
       toast.error("Failed to connect backend");
-    } finally {
+
       setIsRunning(false);
       setIsAnalyzing(false);
     }
@@ -187,10 +205,15 @@ const Index = () => {
               <CodeEditor value={code} onChange={handleCodeChange} isTyping={isTyping} />
             </TabsContent>
 
-            <TabsContent value="results">
-              <ResultsPanel testCases={testResults} isRunning={isRunning} />
+            <TabsContent value="results" >
+              <ResultsPanel
+                key={JSON.stringify(testResults)}
+                testCases={testResults}
+                isRunning={isRunning}
+                error={error}   // 🔥 THIS WAS MISSING
+                onGoToAI={() => setActiveTab("feedback")}
+              />
             </TabsContent>
-
             <TabsContent value="feedback">
               <AIFeedbackPanel feedback={aiFeedback} isAnalyzing={isAnalyzing} />
             </TabsContent>

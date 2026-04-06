@@ -1,3 +1,5 @@
+//ResultsPanel.tsx
+
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/card';
@@ -31,12 +33,14 @@ interface ResultsPanelProps {
   testCases: TestCase[];
   isRunning: boolean;
   onGoToAI: () => void;
+  error?: any;
 }
 
 export function ResultsPanel({
   testCases,
   isRunning,
-  onGoToAI
+  onGoToAI,
+  error
 }: ResultsPanelProps) {
   const [expandedCases, setExpandedCases] = useState<Set<number>>(new Set());
   
@@ -44,7 +48,7 @@ export function ResultsPanel({
   const totalCount = testCases.length;
   const hasFailure = testCases.some(tc => tc.passed === false);
   const progress = totalCount > 0 ? (passedCount / totalCount) * 100 : 0;
-
+const hasEverRun = testCases.length > 0;
   const toggleExpand = (id: number) => {
     setExpandedCases(prev => {
       const newSet = new Set(prev);
@@ -140,40 +144,64 @@ export function ResultsPanel({
     );
   }
 
-  if (testCases.length === 0) {
-    return (
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={slideUpVariants}
-        className="h-full"
-      >
-        <div className="glass-card p-8 h-full flex flex-col items-center justify-center text-center">
-          <motion.div
-            className="w-20 h-20 rounded-2xl bg-muted/50 flex items-center justify-center mb-6"
-            animate={{ 
-              boxShadow: [
-                '0 0 0 0 rgba(59, 130, 246, 0)',
-                '0 0 30px 5px rgba(59, 130, 246, 0.1)',
-                '0 0 0 0 rgba(59, 130, 246, 0)',
-              ]
-            }}
-            transition={{ duration: 3, repeat: Infinity }}
-          >
-            <Terminal className="w-10 h-10 text-muted-foreground" />
-          </motion.div>
-          <h3 className="text-xl font-semibold mb-2">No Test Results Yet</h3>
-          <p className="text-muted-foreground max-w-sm mb-6">
-            Run your code to execute test cases and see detailed results with performance metrics.
-          </p>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Play className="w-4 h-4" />
-            <span>Click "Run & Analyze" to get started</span>
-          </div>
+//  if (isRunning) {
+//   return (
+//     <motion.div
+//       initial={{ opacity: 0 }}
+//       animate={{ opacity: 1 }}
+//       className="h-full"
+//     >
+//       <div className="glass-card p-8 space-y-6 h-full">
+//         <div className="flex items-center gap-3">
+//           <motion.div
+//             className="p-2 rounded-lg bg-primary/10"
+//             animate={{ rotate: 360 }}
+//             transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+//           >
+//             <Zap className="w-5 h-5 text-primary" />
+//           </motion.div>
+//           <h3 className="text-xl font-semibold">Running Tests</h3>
+//         </div>
+
+//         <SkeletonResults />
+//       </div>
+//     </motion.div>
+//   );
+// }
+
+// 🔥 FIXED LOGIC
+// ✅ COMPILATION ERROR UI (ADD HERE)
+if (!isRunning && error?.type === "Compilation Error") {
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={slideUpVariants}
+      className="h-full"
+    >
+      <div className="glass-card p-6 space-y-4">
+
+        <div className="flex items-center gap-2 text-red-400 text-lg font-semibold">
+          ❌ Compilation Error
         </div>
-      </motion.div>
-    );
-  }
+
+        <div className="bg-black/40 p-4 rounded text-sm whitespace-pre-wrap font-mono text-red-300">
+          {error.details}
+        </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onGoToAI}
+          className="border-red-500/30 text-red-400 hover:bg-red-500/10"
+        >
+          View AI Feedback
+        </Button>
+
+      </div>
+    </motion.div>
+  );
+}
 
   return (
     <motion.div
@@ -388,5 +416,8 @@ export function ResultsPanel({
         ))}
       </motion.div>
     </motion.div>
+
+    
   );
+  
 }

@@ -1,5 +1,5 @@
 import Groq from "groq-sdk";
-import { normalizeIntent } from "./intentMap.js";
+import { normalizeIntent } from "../utils/intentMap.js";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY
@@ -8,17 +8,6 @@ const groq = new Groq({
 function extractJSON(text) {
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   return jsonMatch ? jsonMatch[0] : null;
-}
-
-function refineIntent(code, intent) {
-  if (intent === "sorting") {
-    const printCount = (code.match(/printf/g) || []).length;
-
-    if (printCount === 1) {
-      return "find_max";
-    }
-  }
-  return intent;
 }
 
 export async function detectProgram(code, retries = 2) {
@@ -30,7 +19,7 @@ Identify:
 
 Rules:
 - Return meaningful intent (snake_case)
-- Do NOT restrict to fixed labels
+- Do NOT map to predefined problems
 - If unsure, return "unknown"
 
 Return ONLY JSON:
@@ -68,16 +57,23 @@ ${code.substring(0, 5000)}
 
     const rawIntent = parsed.intent || "unknown";
 
-    const normalizedIntent = normalizeIntent(rawIntent);
-    const finalIntent = refineIntent(code, normalizedIntent);
+    // 🔥 STEP 1: CLEAN RAW INTENT
+    const cleanedIntent = rawIntent.trim().toLowerCase();
 
-    // 🔥 DEBUG LOGS
+    // 🔥 STEP 2: APPLY SAFE NORMALIZATION
+    const normalizedIntent = normalizeIntent(cleanedIntent);
+
+    // 🔥 STEP 3: USE NORMALIZED ONLY IF VALID
+    const finalIntent =
+      normalizedIntent !== "unknown" ? normalizedIntent : cleanedIntent;
+
     console.log("🧠 RAW INTENT:", rawIntent);
+    console.log("🧹 CLEANED:", cleanedIntent);
     console.log("🔁 NORMALIZED:", normalizedIntent);
-    console.log("✅ FINAL:", finalIntent);
+    console.log("✅ FINAL INTENT:", finalIntent);
+    console.log("📊 CONFIDENCE:", confidence);
 
     return {
-      rawIntent,
       intent: finalIntent,
       approach: parsed.approach || "unknown",
       confidence

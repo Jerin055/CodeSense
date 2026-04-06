@@ -1,19 +1,19 @@
-//backend/utils/aiFeedbackEngine.js
+// backend/utils/aiFeedbackEngine.js
 import fetch from "node-fetch";
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const API_TIMEOUT = 10000; // 10 seconds
 
-// Helper to extract JSON from response
+/* ---------- HELPER: Extract JSON ---------- */
 function extractJSON(text) {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
 
   if (start === -1 || end === -1) return null;
-
   return text.substring(start, end + 1);
 }
 
+/* ---------- API CALL ---------- */
 async function callGroq(prompt, retries = 1) {
   try {
     const controller = new AbortController();
@@ -22,7 +22,7 @@ async function callGroq(prompt, retries = 1) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${GROQ_API_KEY}`,
+        Authorization: `Bearer ${GROQ_API_KEY}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -50,7 +50,7 @@ async function callGroq(prompt, retries = 1) {
 
   } catch (err) {
     if (retries > 0 && err.name !== "AbortError") {
-      console.warn(`⚠️ Groq API call failed, retrying... (${retries} left)`);
+      console.warn(`⚠️ Groq retry... (${retries} left)`);
       await new Promise(resolve => setTimeout(resolve, 300));
       return callGroq(prompt, retries - 1);
     }
@@ -58,122 +58,116 @@ async function callGroq(prompt, retries = 1) {
   }
 }
 
-/* ---------- FRIENDLY LOGIC FEEDBACK ---------- */
+/* ---------- LOGIC FEEDBACK ---------- */
 export async function getLogicFeedback(code, intent, testcaseFailures = [], approach = "unknown") {
-  const truncatedCode = code.substring(0, 2000);
-  const failuresSummary = testcaseFailures.slice(0, 5).join("\n");
+  const prompt = `
+You are generating feedback for a coding platform.
 
-  const prompt = `You are a coding mentor.
+Tone: friendly, short, mentor-like.
 
-Tone: friendly, clear, beginner-friendly
-
-Explain in this structure:
-
-1. What problem user was solving
-2. What approach they used
-3. Why code failed (specific mistake)
-4. How to fix it (show exact correction)
-5. Mention if approach is optimal
+Rules:
+- NO long explanations
+- NO paragraphs
+- NO corrected full code
+- Return ONLY valid JSON
+- Keep points short (max 1 line each)
 
 IMPORTANT:
-- If there is a wrong condition point out
-- Show fix using "change this → to this"
-- Be concise
+- In fixHints, give SPECIFIC code corrections
+- Always follow this format:
+  "Change <wrong code> → <correct code>"
+- Refer to actual mistake from user's code
+- Do NOT give generic hints
+- Do NOT explain, only show correction
 
-Return ONLY JSON:
-
+Return JSON in EXACT format:
 {
-  "intro": "Hey coder! I think you were trying to solve ${intent}",
-  "approach": "You used ${approach}",
-  "whyFailed": ["specific mistake 1", "specific mistake 2"],
-  "fix": ["change this → to this"],
-  "betterApproach": "your approach is optimal OR suggest better one"
+  "message": "Hey coder! Looks like you were trying to solve <problem>",
+  "failureSummary": ["point 1", "point 2"],
+  "issues": ["issue 1","issue 2 (if exists or creates a problem in code )"],
+  "fixHints": ["Change <wrong> → <right>", "Change <wrong> → <right>"]
 }
 
 Problem: ${intent}
 
-Code:
-${truncatedCode}`;
+Testcase failures:
+${testcaseFailures.join("\n")}
+
+C code:
+${code}
+`;
 
   try {
     const raw = await callGroq(prompt);
     const jsonStr = extractJSON(raw);
 
-    if (!jsonStr) {
-      throw new Error("No JSON in response");
-    }
+    if (!jsonStr) throw new Error("No JSON in response");
 
     const parsed = JSON.parse(jsonStr);
 
-    // Validate response structure
     return {
-      intro: parsed.intro || `Hey coder! You were solving ${intent}`,
-      approach: parsed.approach || `Approach detected: ${approach}`,
-      whyFailed: Array.isArray(parsed.whyFailed) ? parsed.whyFailed : [],
-      fix: Array.isArray(parsed.fix) ? parsed.fix : [],
-      betterApproach: parsed.betterApproach || "Try improving logic"
+      intro: parsed.message || `Hey coder! You were solving ${intent}`,
+      approach: `Approach detected: ${approach}`,
+      whyFailed: Array.isArray(parsed.issues) ? parsed.issues : [],
+      fix: Array.isArray(parsed.fixHints) ? parsed.fixHints : [],
+      betterApproach: "Try improving logic"
     };
 
   } catch (err) {
     console.error("❌ Logic feedback error:", err.message);
+
     return {
-      message: `Hey coder! Your solution for ${intent} didn't pass all tests.`,
-      failureSummary: [],
-      issues: ["Unable to analyze test failures"],
-      fixHints: ["Check input/output format", "Review failed test cases carefully"]
+      intro: `Hey coder! Your solution for ${intent} didn't pass all tests.`,
+      approach: `Approach detected: ${approach}`,
+      whyFailed: ["Unable to analyze test failures"],
+      fix: ["Check input/output format", "Review failed test cases"],
+      betterApproach: "Try improving logic"
     };
   }
 }
 
-/* ---------- FRIENDLY OPTIMIZATION FEEDBACK ---------- */
-/* ---------- FRIENDLY OPTIMIZATION FEEDBACK ---------- */
+/* ---------- OPTIMIZATION FEEDBACK ---------- */
 export async function getOptimizationFeedback(code, optimalCode, intent) {
-  const truncatedCode = code.substring(0, 1500);
-  const truncatedOptimal = optimalCode.substring(0, 1500);
+  const prompt = `
+You are generating optimization feedback.
 
-  const prompt = `You are a coding mentor.
+Rules:
+- Return ONLY JSON
+- Max 1 point per section
+- Simple language
 
-Compare student solution with optimal solution.
-
-Explain:
-1. What approach student used
-2. Better approach
-3. Why it is better
-
-Return ONLY JSON:
-
+Format:
 {
-  "betterApproach": "use direct comparison instead of sorting",
-  "reason": "reduces unnecessary computation",
-  "suggestion": "avoid sorting, compare values directly"
+  "issue": "why student solution is slower",
+  "improvement": "why optimal solution is better"
 }
 
 Problem: ${intent}
 
 Student code:
-${truncatedCode}
+${code}
 
 Optimal code:
-${truncatedOptimal}`;
+${optimalCode}
+`;
 
   try {
     const raw = await callGroq(prompt);
     const jsonStr = extractJSON(raw);
 
-    if (!jsonStr) {
-      throw new Error("No JSON in response");
-    }
+    if (!jsonStr) throw new Error("No JSON in response");
 
     const parsed = JSON.parse(jsonStr);
 
     return {
-      betterApproach: parsed.betterApproach || "Better approach exists",
-      reason: parsed.reason || "Improves efficiency",
-      suggestion: parsed.suggestion || "Try optimizing logic"
+      betterApproach: parsed.improvement || "Better approach exists",
+      reason: parsed.issue || "Your solution can be optimized",
+      suggestion: parsed.improvement || "Try improving logic"
     };
 
   } catch (err) {
     console.error("❌ Optimization feedback error:", err.message);
+
     return {
       betterApproach: "Solution is not optimal",
       reason: "Better algorithm exists",

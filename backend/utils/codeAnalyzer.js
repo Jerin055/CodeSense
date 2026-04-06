@@ -34,7 +34,7 @@ export function analyzeCode(code) {
   // Check for meaningful code structure (at least some statements)
   const codeWithoutComments = code.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
   const statementCount = (codeWithoutComments.match(/;/g) || []).length;
-  if (statementCount === 0) {
+  if (statementCount < 2) {
     correctness = Math.max(0, correctness - 15);
     issues.push("No executable statements detected — code appears incomplete");
   }
@@ -94,14 +94,25 @@ export function analyzeCode(code) {
   // ---------- Final aggregation ----------
   const score = Math.max(0, Math.min(100, correctness + efficiency + codeQuality));
 
-  return {
-    score, // 0–100
-    breakdown: {
-      correctness,
-      efficiency,
-      codeQuality
-    },
-    issues,
-    complexity
-  };
+  // Normalize to /10 scale
+const normalizedCorrectness = (correctness / MAX.correctness) * 10;
+const normalizedEfficiency = (efficiency / MAX.efficiency) * 10;
+const normalizedQuality = (codeQuality / MAX.codeQuality) * 10;
+
+// Weighted final score (/10)
+const finalScore =
+  normalizedCorrectness * 0.6 +
+  normalizedEfficiency * 0.25 +
+  normalizedQuality * 0.15;
+
+return {
+  score: Number(finalScore.toFixed(1)), // 0–10
+  breakdown: {
+    correctness: Number(normalizedCorrectness.toFixed(1)),
+    efficiency: Number(normalizedEfficiency.toFixed(1)),
+    codeQuality: Number(normalizedQuality.toFixed(1))
+  },
+  issues,
+  complexity
+};
 }

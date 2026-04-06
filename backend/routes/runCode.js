@@ -81,34 +81,150 @@ if (confidence >= 0.85 && intent !== "unknown") {
 if (!problem) {
   console.log("❌ No strict dataset match → AI mode");
 
-  const sections = [
+  // 🧠 Run AI feedback using intent
+  const explanation = await getLogicFeedback(
+    source_code,
+    intent,
+    [], // no testcases
+    approach
+  );
+
+  const readableIntent =
+    intent === "unknown"
+      ? "Unknown Problem"
+      : intent.replace(/_/g, " ");
+
+  const feedback = [
     {
       type: "info",
-      title: "Detected Problem",
-      content:
-        intent === "unknown"
-          ? "Could not confidently detect the problem."
-          : `Detected intent: ${intent}`
+      category: "Detected Problem",
+      message: `You were trying to solve: ${readableIntent}`
     },
     {
       type: "info",
-      title: "Approach",
-      content: approach
+      category: "Approach",
+      message: explanation.approach
+    },
+    {
+      type: explanation.whyFailed.length ? "error" : "success",
+      category: explanation.whyFailed.length ? "Logic Error" : "Correct Solution",
+      message: explanation.whyFailed.length
+        ? {
+            intro: explanation.intro,
+            approach: explanation.approach,
+            whyFailed: explanation.whyFailed,
+            fix: explanation.fix,
+            betterApproach: explanation.betterApproach
+          }
+        : {
+            intro: "✔️ Your code is correct",
+            approach: explanation.approach
+          }
     }
   ];
 
   return res.json({
     intent,
     approach,
-    status: "AI_ONLY",
-    feedback: sections,
-    sections,
-    complexity: analysis.complexity
+    mode: "AI",
+    status: "AI_EVALUATED", // 🔥 better than AI_ONLY
+    feedback,
+    sections: feedback,
+    optimalSolution: null,
+    complexity: {
+      ...analysis.complexity
+    }
   });
 }
-
     /* 6️⃣ Run testcases */
     const { allPassed, results } = await runTestcases(problem, source_code);
+
+    // 🔥 REAL CORRECTNESS (based on testcases)
+const total = results.length;
+const passed = results.filter(r => r.passed).length;
+
+let correctnessRaw = 0;
+
+const passRatio = total === 0 ? 0 : passed / total;
+
+if (passRatio === 1) {
+  correctnessRaw = 50; // perfect
+} else if (passRatio >= 0.7) {
+  correctnessRaw = 40; // mostly correct
+} else if (passRatio >= 0.4) {
+  correctnessRaw = 25; // partially correct
+} else {
+  correctnessRaw = 10; // attempted
+}
+// 🔥 EDGE CASE DETECTION
+const edgeFailures = results.filter(r =>
+  (r.input.includes("0") ||
+   r.input.includes("-") ||
+   r.input.includes("2147483647")) &&
+  !r.passed
+).length;
+
+// apply penalty
+let finalCorrectness = correctnessRaw;
+if (edgeFailures > 0) {
+  finalCorrectness -= 5;
+}
+
+// 🔥 EFFICIENCY (optimal check)
+let efficiencyRaw = analysis.breakdown.efficiency;
+
+if (
+  problem.optimalSolution?.timeComplexity ===
+  analysis.complexity.timeComplexity
+) {
+  efficiencyRaw = 30; // FULL marks if optimal
+}
+
+// 🔥 CODE QUALITY (comments check)
+let qualityRaw = analysis.breakdown.codeQuality;
+const hasComments = /\/\/|\/\*/.test(source_code);
+
+if (hasComments) {
+  qualityRaw = 20; // FULL marks
+} else {
+  qualityRaw = Math.max(0, qualityRaw - 5);
+}
+
+// 🔥 NORMALIZATION (/10)
+const normalizedCorrectness = (finalCorrectness / 50) * 10;
+const normalizedEfficiency = (efficiencyRaw / 30) * 10;
+const normalizedQuality = (qualityRaw / 20) * 10;
+
+// 🔥 FINAL SCORE
+const finalScore =
+  normalizedCorrectness * 0.6 +
+  normalizedEfficiency * 0.25 +
+  normalizedQuality * 0.15;
+
+// 🔥 SCORE EXPLANATION (NEW 🔥)
+const scoreExplanation = [];
+
+// correctness
+if (passRatio < 1) {
+  scoreExplanation.push(
+    `Correctness reduced: passed ${passed}/${total} testcases`
+  );
+}
+
+// efficiency
+if (
+  problem.optimalSolution?.timeComplexity !==
+  analysis.complexity.timeComplexity
+) {
+  scoreExplanation.push(
+    `Not optimal: your solution is ${analysis.complexity.timeComplexity}, optimal is ${problem.optimalSolution?.timeComplexity}`
+  );
+}
+
+// quality
+if (!hasComments) {
+  scoreExplanation.push("Add comments to improve code readability");
+}
 
     /* ❌ FAILED */
     if (!allPassed) {
@@ -148,10 +264,19 @@ if (!problem) {
       return res.json({
         intent,
         approach,
+        mode:"DATASET",
         status: "FAILED",
         problemName: problem.name,
         testCases: results,
-        score: 4,
+        // score: 4,
+        score: Number(finalScore.toFixed(1)),
+
+breakdown: {
+  correctness: Number(normalizedCorrectness.toFixed(1)),
+  efficiency: Number(normalizedEfficiency.toFixed(1)),
+  codeQuality: Number(normalizedQuality.toFixed(1))
+},
+scoreExplanation,
         feedback,           // ✅ FRONTEND FIXED
         sections: feedback, // optional
         optimalSolution: problem.optimalSolution,
@@ -199,27 +324,47 @@ if (!problem) {
       });
     });
 
-    return res.json({
-      intent,
-      approach,
-      status: "ACCEPTED",
-      problemName: problem.name,
-      testCases: results,
-      score: Math.round(analysis.score / 10),
-      feedback,            // ✅ CRITICAL FIX
-      sections: feedback,  // optional
-      optimalSolution: problem.optimalSolution,
-      complexity: {
-        ...analysis.complexity,
-        optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
-        optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity
-      }
-    });
+    let showOptimal = false;
+
+if (analysis.breakdown.efficiency < 25 && problem.optimalSolution?.code) {
+  showOptimal = true;
+}
+
+
+
+return res.json({
+  intent,
+  approach,
+  mode:"DATASET",
+  status: "ACCEPTED",
+  problemName: problem.name,
+  testCases: results,
+  // score: Math.round(analysis.score / 10),
+  score: Number(finalScore.toFixed(1)),
+
+breakdown: {
+  correctness: Number(normalizedCorrectness.toFixed(1)),
+  efficiency: Number(normalizedEfficiency.toFixed(1)),
+  codeQuality: Number(normalizedQuality.toFixed(1))
+},
+scoreExplanation,
+  feedback,
+  sections: feedback,
+  optimalSolution: showOptimal ? problem.optimalSolution : null, // 🔥 FIX
+  complexity: {
+    ...analysis.complexity,
+    optimalTimeComplexity: problem.optimalSolution?.timeComplexity,
+    optimalSpaceComplexity: problem.optimalSolution?.spaceComplexity
+  }
+});
+
 
   } catch (err) {
     console.error("❌ runCode error:", err);
     res.status(500).json({ error: "Internal server error" });
   }
+
+  
 });
 
 export default router;

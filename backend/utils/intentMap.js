@@ -15,7 +15,9 @@ export const intentMap = {
     "calculate_sum_of_numbers",
     "sum of n natural numbers",
     "arithmetic series sum",
-    "sum from 1 to n"
+    "sum from 1 to n",
+    "calculate_sum_of_natural_numbers",
+    "calculate_sum_of_arithmetic_series"
   ],
 
   calculate_gross_salary: [

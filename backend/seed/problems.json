@@ -241,7 +241,7 @@
  },
  "optimalSolution": {
  "code": "#include <stdio.h>\n\nint fib(int n){if(n<=1)return n;return fib(n-1)+fib(n-2);} \n\nint main(){int n,i;scanf(\"%d\",&n);for(i=0;i<n;i++){printf(\"%d\",fib(i));if(i<n-1)printf(\" \");}return 0;}",
- "timeComplexity": "O(2^n)",
+ "timeComplexity": "O(n)",
  "spaceComplexity": "O(n)"
  }
 },

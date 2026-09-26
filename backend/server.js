@@ -7,7 +7,6 @@ import runCodeRoute from "./routes/runCode.js";
 
 const app = express();
 
-// ✅ CORS (this alone is enough)
 app.use(cors({
   origin: "http://localhost:8080",
   methods: ["GET", "POST"],

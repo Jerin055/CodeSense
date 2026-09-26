@@ -44,10 +44,15 @@ router.post("/", async (req, res) => {
     if (!compileCheck.success && compileCheck.stage === "compile") {
   console.log("❌ Compilation Error:", compileCheck.error);
 
+  const displayProblem = intent !== "unknown" ? intent.replace(/_/g, " ") : "Code Analysis";
+  const displayApproach = approach !== "unknown" ? approach : "Standard Implementation";
+
   return res.json({
     status: "COMPILATION_ERROR",   // 🔥 NEW
-    intent,
-    approach,
+    problem: displayProblem,
+    intent: displayProblem,
+    approach: displayApproach,
+    problemName: displayProblem,
     score: 0,
     testCases: [],
 
@@ -81,7 +86,7 @@ if (confidence >= 0.85 && intent !== "unknown") {
 if (!problem) {
   console.log("❌ No strict dataset match → AI mode");
 
-  // 🧠 Run AI feedback using intent
+  // 🧠 Run AI feedback to determine problem, approach, and logic findings
   const explanation = await getLogicFeedback(
     source_code,
     intent,
@@ -89,50 +94,72 @@ if (!problem) {
     approach
   );
 
-  const readableIntent =
-    intent === "unknown"
-      ? "Unknown Problem"
-      : intent.replace(/_/g, " ");
+  const finalProblem =
+    explanation.problem &&
+    explanation.problem !== "unknown" &&
+    explanation.problem !== "Unknown Problem"
+      ? explanation.problem
+      : intent !== "unknown"
+      ? intent.replace(/_/g, " ")
+      : "Code Analysis";
+
+  const finalApproach =
+    explanation.approach && explanation.approach !== "unknown"
+      ? explanation.approach
+      : approach !== "unknown"
+      ? approach
+      : "Standard Implementation";
+
+  const hasFailed = explanation.whyFailed && explanation.whyFailed.length > 0;
 
   const feedback = [
     {
       type: "info",
       category: "Detected Problem",
-      message: `You were trying to solve: ${readableIntent}`
+      message: `You were trying to solve: ${finalProblem}`
     },
     {
       type: "info",
       category: "Approach",
-      message: explanation.approach
+      message: `Approach detected: ${finalApproach}`
     },
     {
-      type: explanation.whyFailed.length ? "error" : "success",
-      category: explanation.whyFailed.length ? "Logic Error" : "Correct Solution",
-      message: explanation.whyFailed.length
+      type: hasFailed ? "error" : "success",
+      category: hasFailed ? "Logic Error" : "Correct Solution",
+      message: hasFailed
         ? {
             intro: explanation.intro,
-            approach: explanation.approach,
             whyFailed: explanation.whyFailed,
             fix: explanation.fix,
             betterApproach: explanation.betterApproach
           }
         : {
-            intro: "✔️ Your code is correct",
-            approach: explanation.approach
+            intro: explanation.intro || "✔️ Your code is correct"
           }
     }
   ];
 
+  const aiOptimalSolution = explanation.optimalCode ? {
+    code: explanation.optimalCode,
+    timeComplexity: explanation.timeComplexity || "O(1)",
+    spaceComplexity: explanation.spaceComplexity || "O(1)"
+  } : null;
+
   return res.json({
-    intent,
-    approach,
+    problem: finalProblem,
+    intent: finalProblem,
+    approach: finalApproach,
+    problemName: finalProblem,
     mode: "AI",
     status: "AI_EVALUATED", // 🔥 better than AI_ONLY
+    findings: explanation.whyFailed,
     feedback,
     sections: feedback,
-    optimalSolution: null,
+    optimalSolution: aiOptimalSolution,
     complexity: {
-      ...analysis.complexity
+      ...analysis.complexity,
+      optimalTimeComplexity: aiOptimalSolution?.timeComplexity,
+      optimalSpaceComplexity: aiOptimalSolution?.spaceComplexity
     }
   });
 }
@@ -230,12 +257,19 @@ if (!hasComments) {
     if (!allPassed) {
       const explanation = await getLogicFeedback(
         source_code,
-        intent,
+        problem.name,
         results
           .filter(tc => !tc.passed)
           .map(tc => `Input ${tc.input} → expected ${tc.expected}`),
         approach
       );
+
+      const datasetApproach =
+        explanation.approach && explanation.approach !== "unknown"
+          ? explanation.approach
+          : approach !== "unknown"
+          ? approach
+          : "Standard Implementation";
 
       const feedback = [
         {
@@ -246,14 +280,13 @@ if (!hasComments) {
         {
           type: "info",
           category: "Approach",
-          message: explanation.approach
+          message: `Approach detected: ${datasetApproach}`
         },
         {
           type: "error",
           category: "Logic Error",
           message: {
             intro: explanation.intro,
-            approach: explanation.approach,
             whyFailed: explanation.whyFailed,
             fix: explanation.fix,
             betterApproach: explanation.betterApproach
@@ -262,11 +295,13 @@ if (!hasComments) {
       ];
 
       return res.json({
+        problem: problem.name,
         intent,
-        approach,
+        approach: datasetApproach,
         mode:"DATASET",
         status: "FAILED",
         problemName: problem.name,
+        findings: explanation.whyFailed,
         testCases: results,
         // score: 4,
         score: Number(finalScore.toFixed(1)),
@@ -289,6 +324,7 @@ scoreExplanation,
     }
 
     /* ✅ PASSED */
+    const datasetApproach = approach !== "unknown" ? approach : "Standard Implementation";
     const feedback = [
       {
         type: "info",
@@ -298,7 +334,7 @@ scoreExplanation,
       {
         type: "info",
         category: "Approach",
-        message: approach
+        message: `Approach detected: ${datasetApproach}`
       }
     ];
 
@@ -333,11 +369,13 @@ if (analysis.breakdown.efficiency < 25 && problem.optimalSolution?.code) {
 
 
 return res.json({
+  problem: problem.name,
   intent,
-  approach,
+  approach: datasetApproach,
   mode:"DATASET",
   status: "ACCEPTED",
   problemName: problem.name,
+  findings: [],
   testCases: results,
   // score: Math.round(analysis.score / 10),
   score: Number(finalScore.toFixed(1)),
@@ -350,7 +388,7 @@ breakdown: {
 scoreExplanation,
   feedback,
   sections: feedback,
-  optimalSolution: showOptimal ? problem.optimalSolution : null, // 🔥 FIX
+  optimalSolution: problem.optimalSolution || null,
   complexity: {
     ...analysis.complexity,
     optimalTimeComplexity: problem.optimalSolution?.timeComplexity,

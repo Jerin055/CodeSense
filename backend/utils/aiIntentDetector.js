@@ -15,7 +15,7 @@ export async function detectProgram(code, retries = 2) {
 
 Identify:
 1. The problem (intent)
-2. The approach used
+2. The approach used (concise name, e.g. "Bit Manipulation", "Iteration", "Recursion")
 
 Rules:
 - Return meaningful intent (snake_case)
@@ -26,7 +26,7 @@ Return ONLY JSON:
 
 {
   "intent": "<intent>",
-  "approach": "<short description>",
+  "approach": "<concise approach name>",
   "confidence": <0 to 1>
 }
 
@@ -36,10 +36,10 @@ ${code.substring(0, 5000)}
 
   try {
     const response = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant",
+      model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: prompt }],
       temperature: 0,
-      max_tokens: 200
+      max_tokens: 800
     });
 
     const raw = response.choices[0].message.content.trim();

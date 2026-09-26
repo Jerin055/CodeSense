@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { CinematicFooter } from '@/components/ui/motion-footer';
 import { 
   Code2, 
   Zap, 
@@ -14,10 +15,7 @@ import {
   Terminal,
   BarChart3,
   MessageSquare,
-  CheckCircle2,
-  Github,
-  Twitter,
-  Linkedin
+  CheckCircle2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { staggerContainer, staggerItem, slideUpVariants } from '@/lib/animations.ts';
@@ -92,23 +90,12 @@ const audiences = [
 ];
 
 
-
-// Stats
-const stats = [
-  { value: '50K+', label: 'Code Analyses' },
-  { value: '10K+', label: 'Active Users' },
-  { value: '99.9%', label: 'Uptime' },
-  { value: '<100ms', label: 'Response Time' }
-];
-
 const LandingPage = () => {
   const navigate = useNavigate();
   const handleGetStarted = () => navigate('/codesense');
 
   return (
     <div className="min-h-screen bg-background bg-grid bg-noise overflow-hidden">
-
-\
 
       {/* Header */}
       <motion.header 
@@ -178,15 +165,17 @@ const LandingPage = () => {
 
             {/* Title */}
             <motion.h1 
-              variants={staggerItem}
-              className="text-5xl md:text-7xl font-bold mb-6 leading-tight"
-            >
-              Master the Art of
-              <br />
-              <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-purple-400 bg-clip-text text-transparent">
-                Efficient Coding
-              </span>
-            </motion.h1>
+  variants={staggerItem}
+  className="text-5xl md:text-7xl font-bold mb-6 leading-tight"
+>
+  <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-purple-400 bg-clip-text text-transparent">
+    CodeSense
+  </span>
+  <br />
+  <span className="text-foreground text-3xl md:text-5xl font-semibold">
+    Intelligent Code Analyzer and Optimizer
+  </span>
+</motion.h1>
 
             {/* Description */}
             <motion.p 
@@ -225,26 +214,6 @@ const LandingPage = () => {
               </motion.div>
             </motion.div>
 
-            {/* Stats */}
-            <motion.div 
-              variants={staggerItem}
-              className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8"
-            >
-              {stats.map((stat, i) => (
-                <motion.div 
-                  key={stat.label}
-                  className="text-center"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 + i * 0.1 }}
-                >
-                  <div className="text-3xl md:text-4xl font-bold text-gradient mb-1">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
-                </motion.div>
-              ))}
-            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -446,62 +415,8 @@ const LandingPage = () => {
         </motion.div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border/30 py-12 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            {/* Logo */}
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center">
-                <Code2 className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-bold">
-                <span className="text-blue-400">Code</span>
-                <span className="text-violet-400">Sense</span>
-              </span>
-            </div>
-
-            {/* Links */}
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
-            </div>
-
-            {/* Social */}
-            <div className="flex items-center gap-4">
-              <motion.a 
-                href="#" 
-                className="p-2 rounded-lg bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Github className="w-4 h-4" />
-              </motion.a>
-              <motion.a 
-                href="#" 
-                className="p-2 rounded-lg bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Twitter className="w-4 h-4" />
-              </motion.a>
-              <motion.a 
-                href="#" 
-                className="p-2 rounded-lg bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Linkedin className="w-4 h-4" />
-              </motion.a>
-            </div>
-          </div>
-          
-          <div className="mt-8 pt-8 border-t border-border/20 text-center text-sm text-muted-foreground">
-            © 2025 CodeSense. All rights reserved.
-          </div>
-        </div>
-      </footer>
+      {/* Footer — now the GSAP-driven cinematic scroll-reveal footer */}
+      <CinematicFooter />
     </div>
   );
 };

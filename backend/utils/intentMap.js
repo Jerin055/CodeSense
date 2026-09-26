@@ -17,7 +17,8 @@ export const intentMap = {
     "arithmetic series sum",
     "sum from 1 to n",
     "calculate_sum_of_natural_numbers",
-    "calculate_sum_of_arithmetic_series"
+    "calculate_sum_of_arithmetic_series",
+    "calculate_sum_of_sequence"
   ],
 
   calculate_gross_salary: [
@@ -240,7 +241,8 @@ export const intentMap = {
   check_power_of_two: [
     "check_power_of_two",
     "power of 2",
-    "check power of two"
+    "check power of two",
+    "check if a number is a power of two"
   ],
 
   // print_pyramid: [

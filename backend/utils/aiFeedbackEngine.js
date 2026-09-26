@@ -1,7 +1,6 @@
 // backend/utils/aiFeedbackEngine.js
 import fetch from "node-fetch";
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const API_TIMEOUT = 10000; // 10 seconds
 
 /* ---------- HELPER: Extract JSON ---------- */
@@ -15,6 +14,7 @@ function extractJSON(text) {
 
 /* ---------- API CALL ---------- */
 async function callGroq(prompt, retries = 1) {
+  const apiKey = process.env.GROQ_API_KEY;
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT);
@@ -22,14 +22,14 @@ async function callGroq(prompt, retries = 1) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${GROQ_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
+        model: "openai/gpt-oss-120b",
         messages: [{ role: "user", content: prompt }],
         temperature: 0,
-        max_tokens: 500
+        max_tokens: 1000
       }),
       signal: controller.signal
     });
@@ -59,39 +59,49 @@ async function callGroq(prompt, retries = 1) {
 }
 
 /* ---------- LOGIC FEEDBACK ---------- */
-export async function getLogicFeedback(code, intent, testcaseFailures = [], approach = "unknown") {
-  const prompt = `
-You are generating feedback for a coding platform.
+export async function getLogicFeedback(code, intent = "unknown", testcaseFailures = [], approach = "unknown") {
+  const isIntentKnown = intent && intent !== "unknown";
+  const isApproachKnown = approach && approach !== "unknown";
+
+  const prompt = `You are an expert C code evaluator and mentor for a coding platform.
+
+Analyze the given C code.
+
+Task:
+1. Identify the exact problem being solved.
+   - Return a clean, human-readable Title Case problem name (e.g. "Power of Two Detection", "Calculate Factorial", "Matrix Multiplication").
+   - NEVER return "unknown" or "Unknown Problem" if the intent can be understood from the code.
+2. Identify the algorithmic approach used or intended (e.g. "Bit Manipulation", "Iteration", "Recursion", "Dynamic Programming", "Two Pointers").
+   - Concise name (max 3-4 words).
+   - NEVER return "unknown" if the approach can be understood from the code.
+3. Analyze the code for logical errors, edge cases, and bugs:
+   - If there are logical errors, list the specific issues in "issues" and specific corrections in "fixHints".
+   - If the code is logically correct, "issues" and "fixHints" MUST be empty arrays [].
+4. Provide the optimal C implementation for this problem with standard complexity.
 
 Tone: friendly, short, mentor-like.
-
 Rules:
-- NO long explanations
-- NO paragraphs
-- NO corrected full code
-- Return ONLY valid JSON
-- Keep points short (max 1 line each)
-
-IMPORTANT:
-- In fixHints, give SPECIFIC code corrections
-- Always follow this format:
+- NO long explanations, NO paragraphs.
+- In fixHints, give SPECIFIC code corrections in the format:
   "Change <wrong code> → <correct code>"
-- Refer to actual mistake from user's code
-- Do NOT give generic hints
-- Do NOT explain, only show correction
+- Keep points short (max 1 line each).
+${isIntentKnown ? `- Known problem context: ${intent}` : ""}
+${isApproachKnown ? `- Known approach context: ${approach}` : ""}
+${testcaseFailures.length > 0 ? `\nTestcase failures:\n${testcaseFailures.join("\n")}` : ""}
 
-Return JSON in EXACT format:
+Return ONLY valid JSON in this EXACT format:
 {
+  "problem": "<Clean Problem Title>",
+  "approach": "<Algorithmic Approach>",
   "message": "Hey coder! Looks like you were trying to solve <problem>",
   "failureSummary": ["point 1", "point 2"],
-  "issues": ["issue 1","issue 2 (if exists or creates a problem in code )"],
-  "fixHints": ["Change <wrong> → <right>", "Change <wrong> → <right>"]
+  "issues": ["issue 1", "issue 2"],
+  "fixHints": ["Change <wrong> → <right>"],
+  "betterApproach": "brief suggestion if any",
+  "optimalCode": "<clean complete standard C solution code>",
+  "timeComplexity": "O(...)",
+  "spaceComplexity": "O(...)"
 }
-
-Problem: ${intent}
-
-Testcase failures:
-${testcaseFailures.join("\n")}
 
 C code:
 ${code}
@@ -105,22 +115,49 @@ ${code}
 
     const parsed = JSON.parse(jsonStr);
 
+    const problemTitle =
+      parsed.problem &&
+      parsed.problem !== "unknown" &&
+      parsed.problem !== "Unknown Problem"
+        ? parsed.problem.trim()
+        : isIntentKnown
+        ? intent.replace(/_/g, " ")
+        : "Code Analysis";
+
+    const approachName =
+      parsed.approach && parsed.approach !== "unknown"
+        ? parsed.approach.trim()
+        : isApproachKnown
+        ? approach.trim()
+        : "Standard Implementation";
+
+    const issues = Array.isArray(parsed.issues) ? parsed.issues : [];
+    const fixHints = Array.isArray(parsed.fixHints) ? parsed.fixHints : [];
+
     return {
-      intro: parsed.message || `Hey coder! You were solving ${intent}`,
-      approach: `Approach detected: ${approach}`,
-      whyFailed: Array.isArray(parsed.issues) ? parsed.issues : [],
-      fix: Array.isArray(parsed.fixHints) ? parsed.fixHints : [],
-      betterApproach: "Try improving logic"
+      problem: problemTitle,
+      approach: approachName,
+      intro: parsed.message || `Hey coder! Looks like you were trying to solve ${problemTitle}`,
+      whyFailed: issues,
+      fix: fixHints,
+      betterApproach: parsed.betterApproach || "Try improving logic",
+      optimalCode: parsed.optimalCode || null,
+      timeComplexity: parsed.timeComplexity || "O(1)",
+      spaceComplexity: parsed.spaceComplexity || "O(1)"
     };
 
   } catch (err) {
     console.error("❌ Logic feedback error:", err.message);
 
+    const fallbackProblem = isIntentKnown ? intent.replace(/_/g, " ") : "Code Analysis";
+    const fallbackApproach = isApproachKnown ? approach : "Standard Implementation";
+
     return {
-      intro: `Hey coder! Your solution for ${intent} didn't pass all tests.`,
-      approach: `Approach detected: ${approach}`,
-      whyFailed: ["Unable to analyze test failures"],
-      fix: ["Check input/output format", "Review failed test cases"],
+      problem: fallbackProblem,
+      approach: fallbackApproach,
+      intro: `Hey coder! We analyzed your solution for ${fallbackProblem}.`,
+      whyFailed: ["Unable to complete AI logic analysis at this moment."],
+      fix: ["Check input/output format and boundary conditions."],
       betterApproach: "Try improving logic"
     };
   }

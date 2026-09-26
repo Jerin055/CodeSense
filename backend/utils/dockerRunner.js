@@ -2,7 +2,7 @@
 import { spawn } from "child_process";
 import path from "path";
 
-const COMPILE_TIMEOUT = 10000;   // 10 seconds
+const COMPILE_TIMEOUT = 20000;   // 20 seconds (allows for Docker cold starts on Windows)
 const RUN_TIMEOUT = 5000;        // 5 seconds per test case
 const MAX_OUTPUT = 1024 * 1024;  // 1MB cap
 

@@ -2,7 +2,6 @@ import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
-import mongoose from "mongoose";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,16 +29,28 @@ async function seed() {
   }
 
   try {
-    console.log("⏳ Connecting to MongoDB...");
-    await mongoose.connect(process.env.MONGO_URI);
+    console.log("⏳ Connecting to MongoDB Atlas...");
+    await Problem.base.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 10000
+    });
 
-    console.log("🗑️ Clearing existing problem records...");
-    await Problem.deleteMany({});
+    console.log(`📦 Loaded ${problemsData.length} problems from problems.json`);
+    console.log("🔄 Executing idempotent bulk upsert by problem key...");
 
-    console.log(`📥 Inserting ${problemsData.length} problems...`);
-    await Problem.insertMany(problemsData);
+    const operations = problemsData.map(p => ({
+      updateOne: {
+        filter: { key: p.key },
+        update: { $set: p },
+        upsert: true
+      }
+    }));
 
-    console.log("✅ Successfully seeded database with curated problem sets.");
+    const result = await Problem.bulkWrite(operations);
+    console.log(`✅ Bulk write complete: matched ${result.matchedCount}, modified ${result.modifiedCount}, upserted ${result.upsertedCount}`);
+
+    const totalCount = await Problem.countDocuments();
+    console.log(`📊 Verified total documents in MongoDB 'problems' collection: ${totalCount}`);
+
     process.exit(0);
   } catch (err) {
     console.error("❌ Seeder execution failed:", err);

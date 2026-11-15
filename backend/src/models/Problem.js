@@ -45,6 +45,11 @@ const ProblemSchema = new mongoose.Schema({
     type: String
   },
 
+  category: {
+    type: String,
+    index: true
+  },
+
   evaluation: {
     testcases: [TestcaseSchema]
   },

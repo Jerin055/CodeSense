@@ -1,0 +1,1172 @@
+{
+  "summary": {
+    "total": 100,
+    "passed": 74,
+    "failed": 26,
+    "accuracy": 74
+  },
+  "categoryStats": {
+    "Basic Math and Conditionals": {
+      "total": 12,
+      "passed": 11,
+      "failed": 1
+    },
+    "Loops and Iteration": {
+      "total": 8,
+      "passed": 7,
+      "failed": 1
+    },
+    "Recursion and Functions": {
+      "total": 8,
+      "passed": 2,
+      "failed": 6
+    },
+    "Arrays and Sorting": {
+      "total": 12,
+      "passed": 9,
+      "failed": 3
+    },
+    "Strings and Text Processing": {
+      "total": 12,
+      "passed": 10,
+      "failed": 2
+    },
+    "Pointers and Structures": {
+      "total": 8,
+      "passed": 2,
+      "failed": 6
+    },
+    "Number Theory": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "Data Structures": {
+      "total": 10,
+      "passed": 8,
+      "failed": 2
+    },
+    "Matrix Operations": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "File Handling": {
+      "total": 5,
+      "passed": 3,
+      "failed": 2
+    },
+    "Bit Manipulation": {
+      "total": 5,
+      "passed": 3,
+      "failed": 2
+    },
+    "Miscellaneous Algorithms": {
+      "total": 5,
+      "passed": 4,
+      "failed": 1
+    }
+  },
+  "results": [
+    {
+      "displayId": "P001",
+      "key": "cs_001_greatest_of_three",
+      "name": "Greatest of Three Numbers",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "find_max",
+      "detectedIntent": "find_max",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P002",
+      "key": "cs_002_sum_of_n_natural_numbers",
+      "name": "Sum of N Natural Numbers",
+      "category": "Loops and Iteration",
+      "expectedIntent": "calculate_sum_of_numbers",
+      "detectedIntent": "calculate_sum_of_numbers",
+      "approach": "Formula",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P003",
+      "key": "cs_003_gross_salary_calculation",
+      "name": "Gross Salary Calculation",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "calculate_gross_salary",
+      "detectedIntent": "calculate_gross_salary",
+      "approach": "Arithmetic",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P004",
+      "key": "cs_004_compare_and_parity",
+      "name": "Compare Two Numbers and Determine Odd or Even",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "compare_numbers",
+      "detectedIntent": "compare_numbers",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P005",
+      "key": "cs_005_percentage_and_result_classification",
+      "name": "student_result_classification",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "percentage_classification",
+      "detectedIntent": "percentage_classification",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P006",
+      "key": "cs_006_multiples_of_5_do_while",
+      "name": "Multiples of 5 Using Do-While Loop",
+      "category": "Loops and Iteration",
+      "expectedIntent": "print_multiples_of_five",
+      "detectedIntent": "print_numbers_5_to_100_step_5",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P007",
+      "key": "cs_007_udf_addition_no_return",
+      "name": "Addition Using User Defined Function (No Return Value)",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "calculate_sum",
+      "detectedIntent": "calculate_sum",
+      "approach": "Function_Call",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P008",
+      "key": "cs_008_fibonacci_recursive",
+      "name": "Fibonacci Series Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "generate_fibonacci_series",
+      "detectedIntent": "generate_fibonacci_series",
+      "approach": "Recursion",
+      "confidence": 0.98,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P009",
+      "key": "cs_009_sort_array_ascending",
+      "name": "Sort Array in Ascending Order",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "bubble_sort",
+      "detectedIntent": "bubble_sort",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P010",
+      "key": "cs_010_string_palindrome",
+      "name": "String Palindrome Check",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "palindrome",
+      "detectedIntent": "check_palindrome",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P011",
+      "key": "cs_011_structure_students_total_sort",
+      "name": "Student Structure Total Marks Sorting",
+      "category": "Pointers and Structures",
+      "expectedIntent": "sort_students_by_total_marks",
+      "detectedIntent": "sort_students_by_total_marks",
+      "approach": "Bubble Sort",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P012",
+      "key": "cs_012_pointer_create_initialize_access",
+      "name": "Pointer Variable Operations",
+      "category": "Pointers and Structures",
+      "expectedIntent": "modify_variable_using_pointer",
+      "detectedIntent": "echo_input",
+      "approach": "Pointer_Dereferencing",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P013",
+      "key": "cs_020_reverse_number",
+      "name": "Reverse a Number",
+      "category": "Number Theory",
+      "expectedIntent": "reverse_number",
+      "detectedIntent": "reverse_number",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P014",
+      "key": "cs_021_check_prime",
+      "name": "Check Prime Number",
+      "category": "Number Theory",
+      "expectedIntent": "check_prime_number",
+      "detectedIntent": "check_prime_number",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P015",
+      "key": "cs_022_armstrong_number",
+      "name": "Armstrong Number Check",
+      "category": "Number Theory",
+      "expectedIntent": "check_armstrong_number",
+      "detectedIntent": "check_armstrong_number",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P016",
+      "key": "cs_023_sum_of_digits",
+      "name": "Sum of Digits",
+      "category": "Number Theory",
+      "expectedIntent": "sum_of_digits",
+      "detectedIntent": "sum_of_digits",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P017",
+      "key": "cs_024_palindrome_number",
+      "name": "Palindrome Number Check",
+      "category": "Number Theory",
+      "expectedIntent": "check_palindrome",
+      "detectedIntent": "check_palindrome",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P018",
+      "key": "cs_025_swap_two_numbers",
+      "name": "Swap Two Numbers",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "swap_two_numbers",
+      "detectedIntent": "swap_two_numbers",
+      "approach": "Temp_Variable_Swap",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P019",
+      "key": "cs_026_largest_element_array",
+      "name": "Largest Element in Array",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "find_largest_element",
+      "detectedIntent": "find_max",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P020",
+      "key": "cs_027_smallest_element_array",
+      "name": "Smallest Element in Array",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "find_smallest_element",
+      "detectedIntent": "find_minimum",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P021",
+      "key": "cs_028_linear_search",
+      "name": "Linear Search",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "linear_search",
+      "detectedIntent": "linear_search",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P022",
+      "key": "cs_029_count_vowels",
+      "name": "Count Vowels in String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "count_vowels",
+      "detectedIntent": "count_vowels",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P023",
+      "key": "cs_030_stack_using_array",
+      "name": "Stack Using Array",
+      "category": "Data Structures",
+      "expectedIntent": "stack_operations",
+      "detectedIntent": "stack_operations",
+      "approach": "Array_Implementation",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P024",
+      "key": "cs_031_queue_using_array",
+      "name": "Queue Using Array",
+      "category": "Data Structures",
+      "expectedIntent": "queue_array",
+      "detectedIntent": "queue_array",
+      "approach": "Array Implementation",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P025",
+      "key": "cs_032_insert_linked_list",
+      "name": "Insert in Linked List",
+      "category": "Data Structures",
+      "expectedIntent": "insert_node_at_position",
+      "detectedIntent": "insert_node_at_position",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P026",
+      "key": "cs_033_delete_linked_list",
+      "name": "Delete from Linked List",
+      "category": "Data Structures",
+      "expectedIntent": "delete_node_from_linked_list",
+      "detectedIntent": "delete_node_from_linked_list",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P027",
+      "key": "cs_034_inorder_traversal",
+      "name": "Inorder Traversal of Binary Tree",
+      "category": "Data Structures",
+      "expectedIntent": "binary_tree_traversal",
+      "detectedIntent": "print_numbers_in_sorted_order",
+      "approach": "Binary Search Tree",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P028",
+      "key": "cs_035_add_two_matrices",
+      "name": "Add Two Matrices",
+      "category": "Matrix Operations",
+      "expectedIntent": "matrix_addition",
+      "detectedIntent": "matrix_addition",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P029",
+      "key": "cs_036_multiply_matrices",
+      "name": "Multiply Two Matrices",
+      "category": "Matrix Operations",
+      "expectedIntent": "matrix_multiplication",
+      "detectedIntent": "matrix_multiplication",
+      "approach": "Triple Loop",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P030",
+      "key": "cs_037_reverse_string",
+      "name": "Reverse String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "reverse_string",
+      "detectedIntent": "reverse_string",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P031",
+      "key": "cs_038_compare_strings",
+      "name": "Compare Strings",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "string_comparison",
+      "detectedIntent": "string_comparison",
+      "approach": "String Comparison",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P032",
+      "key": "cs_039_copy_string",
+      "name": "Copy String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "string_copy",
+      "detectedIntent": "copy_input_to_output",
+      "approach": "String Copy",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P033",
+      "key": "cs_040_count_words",
+      "name": "Count Words in String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "count_words",
+      "detectedIntent": "count_words",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P034",
+      "key": "cs_041_remove_spaces",
+      "name": "Remove Spaces from String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "remove_whitespace",
+      "detectedIntent": "remove_whitespace",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P035",
+      "key": "cs_042_char_frequency",
+      "name": "Character Frequency",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "character_frequency",
+      "detectedIntent": "character_frequency",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P036",
+      "key": "cs_043_read_from_file",
+      "name": "Read From File",
+      "category": "File Handling",
+      "expectedIntent": "read_file",
+      "detectedIntent": "print_file_contents",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P037",
+      "key": "cs_044_write_to_file",
+      "name": "Write To File",
+      "category": "File Handling",
+      "expectedIntent": "read_and_write_file",
+      "detectedIntent": "read_and_write_file",
+      "approach": "File I/O",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P038",
+      "key": "cs_045_copy_file",
+      "name": "Copy File",
+      "category": "File Handling",
+      "expectedIntent": "file_copy",
+      "detectedIntent": "file_copy",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P039",
+      "key": "cs_046_count_lines_file",
+      "name": "Count Lines in File",
+      "category": "File Handling",
+      "expectedIntent": "count_newlines",
+      "detectedIntent": "count_file_lines",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P040",
+      "key": "cs_047_bitwise_and",
+      "name": "Bitwise AND",
+      "category": "Bit Manipulation",
+      "expectedIntent": "bitwise_and",
+      "detectedIntent": "bitwise_and",
+      "approach": "Bit Manipulation",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P041",
+      "key": "cs_048_check_power_of_2",
+      "name": "Check Power of 2",
+      "category": "Bit Manipulation",
+      "expectedIntent": "check_power_of_two",
+      "detectedIntent": "check_power_of_two",
+      "approach": "Bit Manipulation",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P042",
+      "key": "cs_049_star_patterns",
+      "name": "Star Patterns",
+      "category": "Loops and Iteration",
+      "expectedIntent": "print_pyramid",
+      "detectedIntent": "print_pyramid",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P043",
+      "key": "cs_050_number_patterns",
+      "name": "Number Patterns",
+      "category": "Loops and Iteration",
+      "expectedIntent": "print_pyramid_pattern",
+      "detectedIntent": "print_pyramid_pattern",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P044",
+      "key": "cs_051_simple_interest",
+      "name": "Calculate Simple Interest",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "calculate_simple_interest",
+      "detectedIntent": "calculate_simple_interest",
+      "approach": "Arithmetic",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P045",
+      "key": "cs_052_temperature_converter",
+      "name": "Celsius to Fahrenheit Converter",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "convert_temperature",
+      "detectedIntent": "convert_temperature",
+      "approach": "Arithmetic",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P046",
+      "key": "cs_053_leap_year",
+      "name": "Check Leap Year",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "check_leap_year",
+      "detectedIntent": "check_leap_year",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P047",
+      "key": "cs_054_vowel_or_consonant",
+      "name": "Check Vowel or Consonant Character",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "check_vowel_or_consonant",
+      "detectedIntent": "check_vowel_or_consonant",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P048",
+      "key": "cs_055_quadratic_equation",
+      "name": "Roots of a Quadratic Equation",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "solve_quadratic_equation",
+      "detectedIntent": "quadratic_root_nature",
+      "approach": "Conditional",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P049",
+      "key": "cs_056_calculator_switch",
+      "name": "Simple Calculator Using Switch Case",
+      "category": "Basic Math and Conditionals",
+      "expectedIntent": "simple_calculator",
+      "detectedIntent": "simple_calculator",
+      "approach": "Switch",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P050",
+      "key": "cs_057_gcd_lcm",
+      "name": "GCD and LCM of Two Numbers",
+      "category": "Number Theory",
+      "expectedIntent": "calculate_gcd_lcm",
+      "detectedIntent": "calculate_gcd_lcm",
+      "approach": "Euclidean Algorithm",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P051",
+      "key": "cs_058_perfect_number",
+      "name": "Check Perfect Number",
+      "category": "Number Theory",
+      "expectedIntent": "check_perfect_number",
+      "detectedIntent": "check_perfect_number",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P052",
+      "key": "cs_059_factorial_number",
+      "name": "Factorial of a Number",
+      "category": "Number Theory",
+      "expectedIntent": "calculate_factorial",
+      "detectedIntent": "calculate_factorial",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P053",
+      "key": "cs_060_strong_number",
+      "name": "Strong Number Check",
+      "category": "Number Theory",
+      "expectedIntent": "check_strong_number",
+      "detectedIntent": "check_strong_number",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P054",
+      "key": "cs_061_prime_factors",
+      "name": "Prime Factors of a Number",
+      "category": "Number Theory",
+      "expectedIntent": "find_prime_factors",
+      "detectedIntent": "find_prime_factors",
+      "approach": "Trial Division",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P055",
+      "key": "cs_062_multiplication_table",
+      "name": "Generate Multiplication Table",
+      "category": "Loops and Iteration",
+      "expectedIntent": "generate_multiplication_table",
+      "detectedIntent": "generate_multiplication_table",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P056",
+      "key": "cs_063_floyds_triangle",
+      "name": "Print Floyd's Triangle Pattern",
+      "category": "Loops and Iteration",
+      "expectedIntent": "print_floyds_triangle",
+      "detectedIntent": "print_floyds_triangle",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P057",
+      "key": "cs_064_pascal_triangle",
+      "name": "Pascal's Triangle",
+      "category": "Loops and Iteration",
+      "expectedIntent": "print_pascals_triangle",
+      "detectedIntent": "print_pascals_triangle",
+      "approach": "Iteration",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P058",
+      "key": "cs_065_collatz_conjecture",
+      "name": "Collatz Conjecture Sequence",
+      "category": "Loops and Iteration",
+      "expectedIntent": "collatz_sequence",
+      "detectedIntent": "collatz_sequence",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P059",
+      "key": "cs_066_binary_search",
+      "name": "Binary Search in Sorted Array",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "binary_search",
+      "detectedIntent": "search_key_in_sorted_array",
+      "approach": "Binary Search",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P060",
+      "key": "cs_067_selection_sort",
+      "name": "Selection Sort Algorithm",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "selection_sort",
+      "detectedIntent": "selection_sort",
+      "approach": "Selection Sort",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P061",
+      "key": "cs_068_insertion_sort",
+      "name": "Insertion Sort Algorithm",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "insertion_sort",
+      "detectedIntent": "insertion_sort",
+      "approach": "Insertion Sort",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P062",
+      "key": "cs_069_merge_sorted_arrays",
+      "name": "Merge Two Sorted Arrays",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "merge_two_sorted_arrays",
+      "detectedIntent": "merge_two_sorted_arrays",
+      "approach": "Two-Pointer Merge",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P063",
+      "key": "cs_070_remove_duplicates_array",
+      "name": "Remove Duplicates from Sorted Array",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "remove_duplicates_from_array",
+      "detectedIntent": "remove_duplicates_from_array",
+      "approach": "Two-pointer",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P064",
+      "key": "cs_071_second_largest_element",
+      "name": "Find Second Largest Element in Array",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "find_second_largest",
+      "detectedIntent": "find_second_largest",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P065",
+      "key": "cs_072_rotate_array_k_steps",
+      "name": "Rotate Array by K Positions",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "rotate_array",
+      "detectedIntent": "rotate_array",
+      "approach": "Reversal",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P066",
+      "key": "cs_073_reverse_array",
+      "name": "Reverse an Array in Place",
+      "category": "Arrays and Sorting",
+      "expectedIntent": "reverse_array",
+      "detectedIntent": "reverse_array",
+      "approach": "Two-Pointer Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P067",
+      "key": "cs_074_string_length",
+      "name": "String Length Without strlen",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "calculate_string_length",
+      "detectedIntent": "calculate_string_length",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P068",
+      "key": "cs_075_string_concatenation",
+      "name": "Concatenate Two Strings Without strcat",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "string_concatenation",
+      "detectedIntent": "string_concatenation",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P069",
+      "key": "cs_076_toggle_case",
+      "name": "Toggle Case of Each Character in String",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "toggle_case_string",
+      "detectedIntent": "toggle_case_string",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P070",
+      "key": "cs_077_anagram_check",
+      "name": "Check If Two Strings Are Anagrams",
+      "category": "Strings and Text Processing",
+      "expectedIntent": "check_string_anagram",
+      "detectedIntent": "check_string_anagram",
+      "approach": "Frequency Counting",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P071",
+      "key": "cs_078_swap_pointers",
+      "name": "Swap Two Numbers Using Call by Reference",
+      "category": "Pointers and Structures",
+      "expectedIntent": "swap_numbers_using_pointers",
+      "detectedIntent": "swap_two_numbers",
+      "approach": "Swap",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P072",
+      "key": "cs_079_array_sum_pointers",
+      "name": "Compute Sum of Array Elements Using Pointer Arithmetic",
+      "category": "Pointers and Structures",
+      "expectedIntent": "sum_array_using_pointers",
+      "detectedIntent": "sum_array_using_pointers",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P073",
+      "key": "cs_080_complex_number_addition",
+      "name": "Complex Number Addition Using Structures",
+      "category": "Pointers and Structures",
+      "expectedIntent": "complex_number_addition",
+      "detectedIntent": "add_complex_numbers",
+      "approach": "Arithmetic",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P074",
+      "key": "cs_081_employee_record_management",
+      "name": "Employee Details and Highest Salary Using Structure",
+      "category": "Pointers and Structures",
+      "expectedIntent": "employee_record_system",
+      "detectedIntent": "find_max",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P075",
+      "key": "cs_082_dynamic_memory_allocation",
+      "name": "Dynamic Memory Allocation for Array Using malloc",
+      "category": "Pointers and Structures",
+      "expectedIntent": "dynamic_array_allocation",
+      "detectedIntent": "kadanes_algorithm",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P076",
+      "key": "cs_083_string_length_pointer",
+      "name": "Find String Length Using Pointer Navigation",
+      "category": "Pointers and Structures",
+      "expectedIntent": "string_length_using_pointers",
+      "detectedIntent": "calculate_string_length",
+      "approach": "Pointer Arithmetic",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P077",
+      "key": "cs_084_recursive_factorial",
+      "name": "Factorial Calculation Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "factorial_using_recursion",
+      "detectedIntent": "calculate_factorial",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P078",
+      "key": "cs_085_recursive_gcd",
+      "name": "Greatest Common Divisor Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "gcd_using_recursion",
+      "detectedIntent": "compute_gcd_of_two_numbers",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P079",
+      "key": "cs_086_recursive_power",
+      "name": "Calculate Power of a Number Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "calculate_power_recursion",
+      "detectedIntent": "compute_power",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P080",
+      "key": "cs_087_tower_of_hanoi",
+      "name": "Tower of Hanoi Puzzle",
+      "category": "Recursion and Functions",
+      "expectedIntent": "tower_of_hanoi",
+      "detectedIntent": "tower_of_hanoi",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P081",
+      "key": "cs_088_recursive_sum_digits",
+      "name": "Sum of Digits of a Number Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "sum_of_digits_recursion",
+      "detectedIntent": "sum_of_digits",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P082",
+      "key": "cs_089_recursive_binary_search",
+      "name": "Recursive Binary Search",
+      "category": "Recursion and Functions",
+      "expectedIntent": "binary_search_recursion",
+      "detectedIntent": "binary_search",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P083",
+      "key": "cs_090_recursive_string_reverse",
+      "name": "Reverse a String Using Recursion",
+      "category": "Recursion and Functions",
+      "expectedIntent": "reverse_string_recursion",
+      "detectedIntent": "reverse_string",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P084",
+      "key": "cs_091_reverse_linked_list",
+      "name": "Reverse a Singly Linked List",
+      "category": "Data Structures",
+      "expectedIntent": "reverse_linked_list",
+      "detectedIntent": "reverse_linked_list",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P085",
+      "key": "cs_092_circular_queue",
+      "name": "Circular Queue Implementation Using Array",
+      "category": "Data Structures",
+      "expectedIntent": "circular_queue_operations",
+      "detectedIntent": "circular_queue_operations",
+      "approach": "Circular Queue",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P086",
+      "key": "cs_093_doubly_linked_list",
+      "name": "Doubly Linked List Insertion and Traversal",
+      "category": "Data Structures",
+      "expectedIntent": "doubly_linked_list_operations",
+      "detectedIntent": "reverse_number",
+      "approach": "Doubly Linked List",
+      "confidence": 0.97,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P087",
+      "key": "cs_094_binary_search_tree_search",
+      "name": "Binary Search Tree Insert and Search",
+      "category": "Data Structures",
+      "expectedIntent": "bst_search_and_insert",
+      "detectedIntent": "bst_search_and_insert",
+      "approach": "Recursion",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P088",
+      "key": "cs_095_postorder_traversal",
+      "name": "Postorder Traversal of Binary Tree",
+      "category": "Data Structures",
+      "expectedIntent": "postorder_tree_traversal",
+      "detectedIntent": "postorder_tree_traversal",
+      "approach": "Recursion",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P089",
+      "key": "cs_096_transpose_matrix",
+      "name": "Transpose of a Matrix",
+      "category": "Matrix Operations",
+      "expectedIntent": "transpose_matrix",
+      "detectedIntent": "transpose_matrix",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P090",
+      "key": "cs_097_diagonal_sum_matrix",
+      "name": "Sum of Principal and Secondary Diagonals",
+      "category": "Matrix Operations",
+      "expectedIntent": "matrix_diagonal_sum",
+      "detectedIntent": "matrix_diagonal_sum",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P091",
+      "key": "cs_098_symmetric_matrix",
+      "name": "Check Symmetric Matrix",
+      "category": "Matrix Operations",
+      "expectedIntent": "check_symmetric_matrix",
+      "detectedIntent": "check_symmetric_matrix",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P092",
+      "key": "cs_099_append_to_file",
+      "name": "Append Content to an Existing File",
+      "category": "File Handling",
+      "expectedIntent": "append_file",
+      "detectedIntent": "append_file",
+      "approach": "File I/O",
+      "confidence": 0.97,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P093",
+      "key": "cs_100_count_set_bits",
+      "name": "Count Number of Set Bits",
+      "category": "Bit Manipulation",
+      "expectedIntent": "count_set_bits",
+      "detectedIntent": "count_set_bits",
+      "approach": "Bit Manipulation",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P094",
+      "key": "cs_101_check_odd_even_bitwise",
+      "name": "Check Even or Odd Using Bitwise AND",
+      "category": "Bit Manipulation",
+      "expectedIntent": "bitwise_even_odd",
+      "detectedIntent": "determine_parity",
+      "approach": "Bit Manipulation",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P095",
+      "key": "cs_102_swap_bits_xor",
+      "name": "Swap Two Numbers Using XOR Without Temp Variable",
+      "category": "Bit Manipulation",
+      "expectedIntent": "swap_numbers_bitwise_xor",
+      "detectedIntent": "swap_two_numbers",
+      "approach": "Bit Manipulation",
+      "confidence": 0.99,
+      "result": "FAIL"
+    },
+    {
+      "displayId": "P096",
+      "key": "cs_103_kadanes_algorithm",
+      "name": "Maximum Subarray Sum (Kadane's Algorithm)",
+      "category": "Miscellaneous Algorithms",
+      "expectedIntent": "kadanes_algorithm",
+      "detectedIntent": "kadanes_algorithm",
+      "approach": "Kadane",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P097",
+      "key": "cs_104_two_sum",
+      "name": "Two Sum Problem",
+      "category": "Miscellaneous Algorithms",
+      "expectedIntent": "two_sum",
+      "detectedIntent": "two_sum",
+      "approach": "BruteForceIteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P098",
+      "key": "cs_105_run_length_encoding",
+      "name": "String Compression / Run Length Encoding",
+      "category": "Miscellaneous Algorithms",
+      "expectedIntent": "run_length_encoding",
+      "detectedIntent": "run_length_encoding",
+      "approach": "Iteration",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P099",
+      "key": "cs_106_majority_element",
+      "name": "Majority Element (Boyer-Moore Voting)",
+      "category": "Miscellaneous Algorithms",
+      "expectedIntent": "majority_element",
+      "detectedIntent": "majority_element",
+      "approach": "Boyer-Moore Voting",
+      "confidence": 0.99,
+      "result": "PASS"
+    },
+    {
+      "displayId": "P100",
+      "key": "cs_107_dutch_national_flag",
+      "name": "Sort Array of 0s, 1s, and 2s (Dutch National Flag)",
+      "category": "Miscellaneous Algorithms",
+      "expectedIntent": "dutch_national_flag",
+      "detectedIntent": "sort_012_array",
+      "approach": "Three-way Partition",
+      "confidence": 0.99,
+      "result": "FAIL"
+    }
+  ]
+}

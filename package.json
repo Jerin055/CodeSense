@@ -25,5 +25,9 @@
     "express"
   ],
   "author": "Jerin",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mongoose": "^9.12.1"
+  }
 }

@@ -25,6 +25,10 @@
       "type": "string",
       "description": "Problem prompt and input/output specification"
     },
+    "category": {
+      "type": "string",
+      "description": "Problem domain/category"
+    },
     "evaluation": {
       "type": "object",
       "properties": {

@@ -1,35 +1,48 @@
+# Dependencies
+node_modules/
+*/node_modules/
+package-lock.json.bak
+
+# Build and Production Artifacts
+dist/
+*/dist/
+build/
+*.local
+
+# Environment Variables & Secrets
+.env
+*/.env
+*.env.local
+*.env.*.local
+
+# Sandbox and Temporary Output Files
+temp/
+*/temp/
+backend/temp/
+*.out
+a.out
+*.exe
+*.o
+*.obj
+
+# Editor & OS Files
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-# environment files
-.env
-backend/.env
-
-# temp & build files
-backend/temp/
-*.out
-a.out
-
-# node
-node_modules/

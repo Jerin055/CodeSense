@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Problem",
+  "description": "Schema definition for CodeSense algorithmic problem document",
+  "type": "object",
+  "required": ["key", "name", "intentLabel", "language"],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Unique identifier slug for the problem"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable problem title"
+    },
+    "intentLabel": {
+      "type": "string",
+      "description": "Algorithmic classification intent key (snake_case)"
+    },
+    "language": {
+      "type": "string",
+      "description": "Programming language (e.g. c)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Problem prompt and input/output specification"
+    },
+    "evaluation": {
+      "type": "object",
+      "properties": {
+        "testcases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["input", "expected"],
+            "properties": {
+              "input": { "type": "string" },
+              "expected": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "optimalSolution": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "timeComplexity": { "type": "string" },
+        "spaceComplexity": { "type": "string" }
+      }
+    }
+  }
+}

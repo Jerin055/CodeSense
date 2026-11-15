@@ -1,0 +1,14 @@
+{
+  "name": "@codesense/ai-engine",
+  "version": "1.0.0",
+  "description": "CodeSense AI & Algorithmic Analysis Engine",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node ../scripts/run_sample.js"
+  },
+  "dependencies": {
+    "groq-sdk": "^0.37.0",
+    "node-fetch": "^2.7.0"
+  }
+}

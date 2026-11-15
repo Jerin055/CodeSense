@@ -1,6 +1,6 @@
 # CodeSense 🧠⚡
 
-> **Next-Gen AI-Powered Code Evaluation, Sandboxed Docker Execution & Intelligent Feedback Platform for C Programming.**
+> **A Hybrid Framework for Automated Code Evaluation and AI-Assisted Programming Feedback.**
 
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

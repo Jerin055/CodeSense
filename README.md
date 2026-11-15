@@ -80,10 +80,10 @@ codesense/
 │
 ├── database/                       # Database Schemas, Seeds & Migrations
 │   ├── seeds/
-│   │   ├── problems.json           # 40+ curated problems with comprehensive testcases
-│   │   └── seedProblems.js         # MongoDB population script
+│   │   ├── problems.json           # 100 curated problems across 12 domains with testcases
+│   │   └── seedProblems.js         # Idempotent MongoDB bulk upsert script
 │   ├── schemas/
-│   │   └── problem.schema.json     # JSON schema specification
+│   │   └── problem.schema.json     # JSON schema specification with category validation
 │   ├── migrations/                 # Migration scripts
 │   └── README.md
 │
@@ -94,7 +94,12 @@ codesense/
 │
 ├── scripts/                        # Automation & Diagnostic Scripts
 │   ├── run_sample.js               # Offline static analysis & complexity verification
-│   └── test_api.js                 # API health & execution test script
+│   ├── test_api.js                 # API health & execution test script
+│   ├── verify_mongodb.js           # MongoDB dataset audit & integrity check
+│   ├── run_detection_eval.js       # Live AI intent detection benchmark runner (100 problems)
+│   ├── detection_results.json      # Evaluation results across all 100 benchmark problems
+│   ├── expand_problems.js          # Dataset generator script
+│   └── build_intent_map.js         # Intent taxonomy synchronizer
 │
 ├── .gitignore                      # Clean global ignore file
 ├── package.json                    # Root workspace package with convenience scripts
@@ -142,7 +147,7 @@ docker pull gcc:latest
 ```
 
 ### 2. Seed the MongoDB Database
-Populate MongoDB with the 40+ curated problem sets and test suites:
+Populate MongoDB with the 100 curated problem sets across 12 domains (idempotent bulk upsert):
 ```bash
 # From repository root
 npm run db:seed
@@ -191,6 +196,38 @@ Open your browser at `http://localhost:8080`.
    ```bash
    npm run build:frontend
    ```
+4. **Audit MongoDB Dataset Integrity (100 Problems)**:
+   ```bash
+   node scripts/verify_mongodb.js
+   ```
+5. **Run Live AI Intent Detection Benchmark**:
+   ```bash
+   node scripts/run_detection_eval.js
+   ```
+
+---
+
+## 📚 Problem Dataset & Benchmark (100 Problems)
+
+CodeSense includes exactly 100 benchmark C programming problems across 12 domains:
+
+| Domain | Target Count | Actual Count |
+|---|---:|---:|
+| Basic Math and Conditionals | 12 | 12 |
+| Number Theory | 10 | 10 |
+| Loops and Iteration | 8 | 8 |
+| Arrays and Sorting | 12 | 12 |
+| Strings and Text Processing | 12 | 12 |
+| Pointers and Structures | 8 | 8 |
+| Recursion and Functions | 8 | 8 |
+| Data Structures | 10 | 10 |
+| Matrix Operations | 5 | 5 |
+| File Handling | 5 | 5 |
+| Bit Manipulation | 5 | 5 |
+| Miscellaneous Algorithms | 5 | 5 |
+| **Total** | **100** | **100** |
+
+Each problem document contains testcases with input/expected output, time/space complexity metadata, domain category, unique intent labels, and an optimal reference solution in C.
 
 ---
 

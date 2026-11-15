@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import Problem from "../../models/Problem.js";
 import {
   detectProgram,
@@ -7,8 +8,12 @@ import {
   getLogicFeedback,
   getOptimizationFeedback
 } from "../../services/ai/ai.service.js";
-import { runInDocker } from "../../services/execution/dockerRunner.js";
+import { compileInDocker, executeInDocker, runInDocker } from "../../services/execution/dockerRunner.js";
 import { runTestcases } from "../../services/execution/testcaseRunner.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_TEMP_DIR = path.resolve(__dirname, "../../../temp");
 
 export const handleRunCode = async (req, res) => {
   try {
@@ -19,7 +24,9 @@ export const handleRunCode = async (req, res) => {
     }
 
     /* 1️⃣ Save temp file */
-    const tempDir = path.join(process.cwd(), "temp");
+    const tempDir = fs.existsSync(DEFAULT_TEMP_DIR)
+      ? DEFAULT_TEMP_DIR
+      : path.join(process.cwd(), "temp");
     if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
     const codeFile = path.join(tempDir, "temp.c");
@@ -36,7 +43,7 @@ export const handleRunCode = async (req, res) => {
     const analysis = analyzeCode(source_code);
 
     /* 4️⃣ Compile check */
-    const compileCheck = await runInDocker(codeFile, "");
+    const compileCheck = await compileInDocker(codeFile);
 
     if (!compileCheck.success && compileCheck.stage === "compile") {
       console.log("❌ Compilation Error:", compileCheck.error);

@@ -1,27 +1,32 @@
-// backend/utils/testcaseRunner.js
+// backend/src/services/execution/testcaseRunner.js
 import fs from "fs";
 import path from "path";
-import { runInDocker } from "./dockerRunner.js";
+import { fileURLToPath } from "url";
+import { compileInDocker, executeInDocker } from "./dockerRunner.js";
 import { normalizeOutput } from "./outputNormalizer.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_TEMP_DIR = path.resolve(__dirname, "../../../temp");
+
 export async function runTestcases(problem, userCode) {
-  const tempDir = path.join(process.cwd(), "temp");
-  if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
+  const tempDir = fs.existsSync(DEFAULT_TEMP_DIR)
+    ? DEFAULT_TEMP_DIR
+    : path.join(process.cwd(), "temp");
+
+  if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
   const codeFile = path.join(tempDir, "temp.c");
 
-  // Only inject buffer disabling if not already present
+  // Inject stdout buffer disabling if not present to ensure immediate output flushing
   const hasBufferDisable = userCode.includes("setvbuf") || userCode.includes("setbuf");
   const hasStdioInclude = userCode.includes("#include <stdio.h>");
 
   let finalCode = userCode;
-  
-  // Add stdio.h if missing
   if (!hasStdioInclude) {
     finalCode = "#include <stdio.h>\n" + finalCode;
   }
 
-  // Add buffer disabling only if not already present
   if (!hasBufferDisable) {
     finalCode = `
 #include <stdio.h>
@@ -38,19 +43,33 @@ ${finalCode}`;
 
   console.log(`🧪 Running testcases for: ${problem.name}`);
 
+  // 1️⃣ Compile ONCE inside Docker
+  const compileResult = await compileInDocker(codeFile);
+  if (!compileResult.success) {
+    console.error(`❌ Compilation failed during testcase run: ${compileResult.error}`);
+    const results = problem.evaluation.testcases.map((tc, idx) => ({
+      id: idx + 1,
+      input: tc.input.trim(),
+      expected: tc.expected.trim(),
+      actual: "",
+      passed: false,
+      error: compileResult.error || "Compilation Error"
+    }));
+    return { allPassed: false, results };
+  }
+
+  // 2️⃣ Execute all testcases against the pre-compiled /app/a.out binary
   const results = [];
-  const expectedNormalized = normalizeOutput(problem.evaluation.testcases[0]?.expected || "", 
-                                             problem.evaluation.testcases[0]?.expected || "");
+  const testcases = problem.evaluation?.testcases || [];
 
-  for (let i = 0; i < problem.evaluation.testcases.length; i++) {
-    const tc = problem.evaluation.testcases[i];
-
-    const result = await runInDocker(codeFile, tc.input);
+  for (let i = 0; i < testcases.length; i++) {
+    const tc = testcases[i];
+    const result = await executeInDocker(codeFile, tc.input);
 
     if (!result.success) {
       const errorMsg = result.stderr || result.error || "Program crashed or timed out";
       console.log(`❌ Runtime error in testcase ${i + 1}: ${errorMsg}`);
-      
+
       results.push({
         id: i + 1,
         input: tc.input.trim(),
@@ -64,11 +83,10 @@ ${finalCode}`;
 
     const got = normalizeOutput(result.output, tc.expected);
     const expected = tc.expected.trim();
+    const passed = got === expected;
 
     console.log(`Test ${i + 1}: Input: "${tc.input.trim()}" | Expected: "${expected}" | Got: "${got}"`);
 
-    const passed = got === expected;
-    
     results.push({
       id: i + 1,
       input: tc.input.trim(),
@@ -85,12 +103,10 @@ ${finalCode}`;
     }
   }
 
-  const allPassed = results.every(tc => tc.passed);
+  const allPassed = results.length > 0 && results.every(tc => tc.passed);
   const passedCount = results.filter(tc => tc.passed).length;
 
-  console.log(
-    `\n📊 Results: ${passedCount}/${results.length} testcases passed`
-  );
+  console.log(`\n📊 Results: ${passedCount}/${results.length} testcases passed`);
 
   return { allPassed, results };
 }
